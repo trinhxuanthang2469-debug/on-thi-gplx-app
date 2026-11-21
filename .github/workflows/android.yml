@@ -15,6 +15,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 45
     env:
       VERSION_CODE: ${{ github.run_number }}
@@ -95,6 +97,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download --repo google/bundletool --pattern 'bundletool-all-*.jar' -O "$RUNNER_TEMP/bundletool.jar"
 
+      - name: Dọn chỗ trống trên đĩa cho máy ảo
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          rm -rf android/app/build/intermediates android/videopack/build ~/.gradle/caches
+          df -h / | tail -1
+
       - name: Bật KVM cho máy ảo
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -108,7 +116,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          disk-size: 6000M
+          disk-size: 4000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: bash tools/smoke-android.sh
@@ -119,3 +127,13 @@ jobs:
           name: chay-thu-android-${{ github.run_number }}
           path: shots/
           retention-days: 5
+
+      - name: Lưu ảnh chạy thử vào nhánh chay-thu-android
+        if: always()
+        run: |
+          [ -d shots ] && [ -n "$(ls shots)" ] || exit 0
+          cd shots
+          git init -q -b chay-thu-android
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Ảnh chạy thử lần ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" chay-thu-android
