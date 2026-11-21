@@ -1,0 +1,81 @@
+# Dựng bản Android: tệp .aab để đưa lên CH Play và tệp .apk để cài trực tiếp.
+# Chạy tay ở tab Actions (Run workflow) hoặc tự chạy khi đẩy mã lên nhánh main.
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - '**.md'
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cài thư viện và chép nội dung web vào dự án Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Lấy khóa ký từ Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Chưa có khóa ký (ANDROID_KEYSTORE_BASE64). Bản dựng lần này chỉ để thử, chưa đưa lên CH Play được."
+          fi
+
+      - name: Dựng .apk (video nằm trong app, dùng để cài trực tiếp)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ -n "$SIGNED" ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+
+      - name: Chuyển 120 video sang gói tài nguyên cho bản .aab
+        run: |
+          mkdir -p android/videopack/src/main/assets/public
+          mv android/app/src/main/assets/public/videos android/videopack/src/main/assets/public/videos
+          du -sh android/app/src/main/assets/public android/videopack/src/main/assets/public
+
+      - name: Dựng .aab (đưa lên CH Play)
+        working-directory: android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Gom tệp kết quả
+        run: |
+          mkdir -p out
+          find android/app/build/outputs -name '*.apk' -exec cp {} out/ \;
+          find android/app/build/outputs -name '*.aab' -exec cp {} out/ \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: on-thi-gplx-android-${{ github.run_number }}
+          path: out/
+          retention-days: 5

@@ -1,0 +1,10 @@
+// Gói tài nguyên chứa 120 video mô phỏng, CH Play cài cùng lúc với app (install-time).
+// Tệp nằm ở src/main/assets/public/videos nên WebView đọc được đúng đường dẫn videos/thNNN.mp4 như bản web.
+apply plugin: 'com.android.asset-pack'
+
+assetPack {
+    packName = "videopack"
+    dynamicDelivery {
+        deliveryType = "install-time"
+    }
+}

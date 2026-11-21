@@ -1,0 +1,8 @@
+{
+  "appId": "vn.onthigplx.app",
+  "appName": "Ôn thi GPLX",
+  "webDir": "www",
+  "backgroundColor": "#F8FAFC",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

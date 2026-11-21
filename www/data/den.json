@@ -1,0 +1,153 @@
+{
+"title": "Đèn cảnh báo táp-lô",
+"sub": "Màu đèn cho biết mức độ: đỏ là dừng xe ngay ở nơi an toàn; vàng là cần kiểm tra sớm; xanh lá, xanh dương là chức năng đang bật.",
+"tabs": [
+[
+"red",
+"Màu đỏ"
+],
+[
+"yellow",
+"Màu vàng"
+],
+[
+"green",
+"Xanh"
+]
+],
+"sections": [
+{
+"tab": "red",
+"h": "Đèn đỏ: dừng xe ngay",
+"lamps": [
+{
+"c": "red",
+"n": "Phanh tay đang kéo hoặc thiếu dầu phanh",
+"svg": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 9v3.5M12 15h.01M5 6a9 9 0 000 12M19 6a9 9 0 010 12\"/>",
+"m": "Nhả hết phanh tay. Nếu đã nhả mà đèn vẫn sáng: dầu phanh có thể bị thiếu, dừng xe và kiểm tra ngay."
+},
+{
+"c": "red",
+"n": "Áp suất dầu bôi trơn thấp",
+"svg": "<path d=\"M3 14h11l5-4 2 1-5 5H5a2 2 0 01-2-2zM7 14v-3h5l2 3M21 16c0 1-.6 1.6-1.2 1.6S18.6 17 18.6 16c0-.8 1.2-2 1.2-2s1.2 1.2 1.2 2z\"/>",
+"m": "Dừng xe ở nơi an toàn, tắt máy ngay. Kiểm tra mức dầu bằng que thăm; chạy tiếp khi thiếu dầu có thể làm hỏng động cơ."
+},
+{
+"c": "red",
+"n": "Nhiệt độ nước làm mát quá cao",
+"svg": "<path d=\"M12 3v11M12 3h3M12 6h2M12 9h3\"/><circle cx=\"12\" cy=\"16\" r=\"2\"/><path d=\"M3 20c2 0 2-1.5 4.5-1.5S9.5 20 12 20s2.5-1.5 4.5-1.5S19 20 21 20\"/>",
+"m": "Dừng xe, để máy nguội rồi mới mở nắp két nước. Không mở nắp khi máy đang nóng vì nước sôi có thể phun ra."
+},
+{
+"c": "red",
+"n": "Lỗi hệ thống sạc (ắc quy)",
+"svg": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"12\" rx=\"1\"/><path d=\"M7 7V5h3v2M14 7V5h3v2M7 13h3M15.5 11.5v3M14 13h3\"/>",
+"m": "Máy phát không nạp điện. Tắt bớt thiết bị điện và đưa xe đến gara sớm, vì xe có thể chết máy khi ắc quy cạn."
+},
+{
+"c": "red",
+"n": "Lỗi túi khí",
+"svg": "<circle cx=\"9\" cy=\"5\" r=\"2\"/><path d=\"M9 8l-2 6h5l2 5M12 10a5 5 0 016 6\"/>",
+"m": "Túi khí có thể không bung khi va chạm. Kiểm tra tại gara càng sớm càng tốt."
+},
+{
+"c": "red",
+"n": "Chưa thắt dây an toàn",
+"svg": "<circle cx=\"12\" cy=\"5\" r=\"2\"/><path d=\"M8 21v-5l-1-4a2 2 0 012-2h6a2 2 0 012 2l-1 4v5M9 10l6 8\"/>",
+"m": "Người lái hoặc người ngồi ghế trước chưa thắt dây an toàn."
+},
+{
+"c": "red",
+"n": "Cửa xe chưa đóng chặt",
+"svg": "<path d=\"M8 3h8l1 4v11a2 2 0 01-2 2H9a2 2 0 01-2-2V7zM7 9l-3 3M17 9l3 3\"/>",
+"m": "Dừng xe, đóng chặt lại các cửa, cả cốp và nắp ca-pô."
+},
+{
+"c": "red",
+"n": "Đèn cảnh báo nguy hiểm (nút bấm)",
+"svg": "<path d=\"M12 4l9 15H3z\"/><path d=\"M12 9l4 7H8z\"/>",
+"m": "Bật khi xe gặp sự cố hoặc dừng khẩn cấp để báo cho xe khác."
+}
+]
+},
+{
+"tab": "yellow",
+"h": "Đèn vàng: kiểm tra sớm",
+"lamps": [
+{
+"c": "yellow",
+"n": "Cần kiểm tra động cơ (Check Engine)",
+"svg": "<path d=\"M4 10h2V8h3V6h6v2h2l2 2h1v6h-1l-2 2H9l-2-2H6v-2H4z\"/>",
+"m": "Hệ thống quản lý động cơ phát hiện lỗi. Nếu đèn nhấp nháy, giảm tốc và đưa xe đi kiểm tra ngay."
+},
+{
+"c": "yellow",
+"n": "Lỗi hệ thống chống bó cứng phanh (ABS)",
+"svg": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M5 6a9 9 0 000 12M19 6a9 9 0 010 12M9 14l1.5-4 1.5 4M9.5 13h2\"/>",
+"m": "Phanh vẫn hoạt động nhưng bánh xe có thể bị bó khi phanh gấp. Lái cẩn thận, đưa xe đi kiểm tra."
+},
+{
+"c": "yellow",
+"n": "Áp suất lốp không đủ",
+"svg": "<path d=\"M5 8c-1 2-1 6 0 8M19 8c1 2 1 6 0 8M6 6c3-2 9-2 12 0M6 18c3 2 9 2 12 0M12 9v4M12 15.5h.01\"/>",
+"m": "Kiểm tra và bơm lốp đúng áp suất; nếu lốp bị thủng thì thay lốp dự phòng."
+},
+{
+"c": "yellow",
+"n": "Sắp hết nhiên liệu",
+"svg": "<rect x=\"4\" y=\"4\" width=\"9\" height=\"16\" rx=\"1\"/><path d=\"M4 10h9M13 8h3l2 2v7a1.5 1.5 0 01-3 0v-3h-2\"/>",
+"m": "Đổ nhiên liệu sớm, không để cạn bình."
+},
+{
+"c": "yellow",
+"n": "Lỗi trợ lực lái",
+"svg": "<circle cx=\"10\" cy=\"12\" r=\"6\"/><circle cx=\"10\" cy=\"12\" r=\"1.5\"/><path d=\"M4 12h4.5M11.5 12H16M10 13.5V18M20 8v5M20 16h.01\"/>",
+"m": "Vô lăng có thể nặng hơn bình thường. Lái chậm và đưa xe đi kiểm tra."
+},
+{
+"c": "yellow",
+"n": "Hệ thống cân bằng điện tử (ESP) đang can thiệp hoặc bị tắt",
+"svg": "<path d=\"M5 6h12l2 6H3zM5 12v3M19 12v3M6 19c2-1 3-2 3-3M18 19c-2-1-3-2-3-3\"/>",
+"m": "Nhấp nháy khi xe trượt: giảm tốc. Sáng liên tục: hệ thống đang tắt hoặc lỗi."
+}
+]
+},
+{
+"tab": "green",
+"h": "Đèn xanh: đang hoạt động",
+"lamps": [
+{
+"c": "green",
+"n": "Đèn chiếu gần (đèn cốt)",
+"svg": "<path d=\"M12 6c-4 0-6 3-6 6s2 6 6 6zM14 9l7 2M14 12l7 2M14 15l7 2\"/>",
+"m": "Bật khi trời tối, trong hầm, khi gặp xe ngược chiều và trong khu đô thị có đèn đường."
+},
+{
+"c": "blue",
+"n": "Đèn chiếu xa (đèn pha)",
+"svg": "<path d=\"M12 6c-4 0-6 3-6 6s2 6 6 6zM14 8h7M14 12h7M14 16h7\"/>",
+"m": "Chỉ dùng trên đường vắng, tối. Chuyển sang đèn cốt khi gặp xe ngược chiều hoặc đi sau xe khác."
+},
+{
+"c": "green",
+"n": "Đèn sương mù",
+"svg": "<path d=\"M10 6c-4 0-6 3-6 6s2 6 6 6zM12 8l7 0M12 12h7M12 16h7M15 6v12\"/>",
+"m": "Bật khi sương mù, mưa to làm tầm nhìn kém; tắt khi trời quang để không làm chói xe khác."
+},
+{
+"c": "green",
+"n": "Xi nhan",
+"svg": "<path d=\"M4 12l5-5v3h4v4H9v3zM20 12l-5-5v3h-4v4h4v3z\"/>",
+"m": "Báo hướng rẽ hoặc chuyển làn; phải bật trước khi chuyển hướng và tắt sau khi rẽ xong."
+},
+{
+"c": "green",
+"n": "Chế độ lái tiết kiệm nhiên liệu (ECO)",
+"svg": "<path d=\"M6 18c0-7 5-12 13-12 0 8-5 13-12 13M6 18l7-7\"/>",
+"m": "Xe đang ở chế độ tiết kiệm nhiên liệu."
+}
+]
+}
+],
+"foot": "Hình dạng đèn có thể khác đôi chút giữa các hãng xe. Luôn xem sách hướng dẫn sử dụng của xe."
+}

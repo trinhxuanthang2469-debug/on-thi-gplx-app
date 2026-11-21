@@ -1,0 +1,82 @@
+# Dựng bản iPhone trên máy Mac của GitHub.
+# Chưa có Secrets của Apple: chỉ dựng thử (không ký) để chắc dự án biên dịch được.
+# Đã có Secrets: ký tự động, xuất tệp .ipa, và gửi lên App Store Connect (TestFlight) nếu chọn "upload".
+name: iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Gửi bản dựng lên App Store Connect (TestFlight)'
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Chọn bản Xcode mới nhất trên máy dựng
+        run: |
+          XC="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Cài thư viện và chép nội dung web vào dự án iOS
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: Dựng thử không ký (kiểm tra dự án biên dịch được)
+        if: ${{ env.ASC_KEY_P8 == '' }}
+        run: |
+          echo "::warning::Chưa có Secrets của Apple nên chỉ dựng thử, chưa tạo được tệp .ipa."
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Ký và xuất .ipa
+        if: ${{ env.ASC_KEY_P8 != '' }}
+        run: |
+          set -eo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" archive | tail -40
+          sed "s/__TEAM_ID__/$APPLE_TEAM_ID/" ios/exportOptions.plist > "$RUNNER_TEMP/exportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/exportOptions.plist" -exportPath out "${AUTH[@]}" | tail -20
+          ls -la out
+
+      - name: Gửi lên App Store Connect (TestFlight)
+        if: ${{ env.ASC_KEY_P8 != '' && inputs.upload }}
+        run: |
+          IPA="$(ls out/*.ipa | head -1)"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Xóa khóa khỏi máy dựng
+        if: always()
+        run: rm -rf ~/.appstoreconnect
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.ASC_KEY_P8 != '' }}
+        with:
+          name: on-thi-gplx-ios-${{ github.run_number }}
+          path: out/*.ipa
+          retention-days: 5
