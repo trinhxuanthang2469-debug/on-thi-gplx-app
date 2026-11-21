@@ -29,11 +29,11 @@ function fmt(t) { t = Math.max(0, t); var s = Math.floor(t); return (s < 600 ? '
 var CSS = `
 .mp{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-family:var(--font,system-ui)}
 .mp *{box-sizing:border-box}
-.mp-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card)}
+.mp-top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--border);background:var(--card)}
 .mp-top h1{font-size:17px;margin:0;flex:1;line-height:1.3}
 .mp-ib{min-width:44px;min-height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;border-radius:10px;cursor:pointer;font:inherit}
 .mp-ib:active{background:var(--border)}
-.mp-body{flex:1;overflow:auto;padding:12px 14px 28px;max-width:720px;width:100%;margin:0 auto}
+.mp-body{flex:1;overflow:auto;padding:12px max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:720px;width:100%;margin:0 auto}
 .mp-seg{display:flex;gap:6px;background:var(--border);padding:4px;border-radius:12px;margin-bottom:14px}
 .mp-seg button{flex:1;text-align:center;min-height:40px;border:0;border-radius:9px;background:none;color:var(--text-secondary);font:inherit;font-weight:600;cursor:pointer}
 .mp-seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -61,7 +61,7 @@ var CSS = `
 .mp-pass{color:var(--success);font-weight:700}.mp-fail{color:var(--danger);font-weight:700}
 /* player */
 .mpp{position:fixed;inset:0;z-index:45;background:#05080f;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.mpp-top{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:52px}
+.mpp-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;min-height:52px}
 .mpp-top .ttl{flex:1;font-size:14px;line-height:1.35;color:#dbe4f0}
 .mpp-top .ttl b{color:#fff;font-size:15px}
 .mpp-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -70,7 +70,7 @@ var CSS = `
 .mpp-cd{width:120px;height:120px;border-radius:50%;border:8px solid #2f8fe0;display:grid;place-items:center;font-size:56px;font-weight:800;color:#2f8fe0;background:rgba(0,0,0,.55)}
 .mpp-msg{background:rgba(0,0,0,.65);padding:10px 16px;border-radius:12px;font-weight:600}
 .mpp-flag{position:absolute;bottom:12px;left:12px;background:#e11d48;color:#fff;font-weight:700;padding:6px 12px;border-radius:20px;font-size:14px}
-.mpp-bot{padding:8px 12px 14px;max-width:1100px;width:100%;margin:0 auto}
+.mpp-bot{padding:8px 12px calc(14px + env(safe-area-inset-bottom));max-width:1100px;width:100%;margin:0 auto}
 .mpp-tip{margin:6px 0;font-size:14px;line-height:1.45;color:#fde68a}.mpp-tip b{color:#fbbf24}
 .mpp-tl{position:relative;height:22px;margin:4px 0 8px}
 .mpp-tl .trk{position:absolute;left:0;right:0;top:9px;height:4px;background:#2a3446;border-radius:2px}
@@ -98,11 +98,11 @@ var CSS = `
 .mpp-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#b6c3d8;margin-top:6px}
 .mpp-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
 @media (orientation:landscape) and (max-height:560px){
- .mpp{flex-direction:row}
- .mpp-top{position:absolute;left:0;top:0;z-index:2;background:linear-gradient(#000a,#0000);width:calc(100% - 270px)}
+ .mpp{flex-direction:row;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ .mpp-top{position:absolute;left:env(safe-area-inset-left);top:0;z-index:2;background:linear-gradient(#000a,#0000);width:calc(100% - 270px - env(safe-area-inset-left) - env(safe-area-inset-right))}
  .mpp-stage{flex:1}
  .mpp video{height:100%;width:auto;max-width:100%}
- .mpp-bot{width:270px;flex:none;display:flex;flex-direction:column;padding:12px 10px 10px;overflow:auto}
+ .mpp-bot{width:270px;flex:none;display:flex;flex-direction:column;padding:12px 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
  .mpp-bot>:first-child{margin-top:auto}
  .mpp-press{min-height:96px}
 }

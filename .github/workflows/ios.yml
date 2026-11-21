@@ -39,13 +39,37 @@ jobs:
           npm ci
           npx cap sync ios
 
-      - name: Dựng thử không ký (kiểm tra dự án biên dịch được)
-        if: ${{ env.ASC_KEY_P8 == '' }}
+      - name: Dựng cho máy mô phỏng (không ký)
         run: |
-          echo "::warning::Chưa có Secrets của Apple nên chỉ dựng thử, chưa tạo được tệp .ipa."
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+          set -eo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -30
+
+      - name: Chạy thử trên iPhone mô phỏng và chụp màn hình
+        run: |
+          set -eo pipefail
+          mkdir -p shots
+          APP="$(find "$RUNNER_TEMP/dd/Build/Products" -name 'App.app' -maxdepth 2 | head -1)"
+          DEV="$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+( Pro)? \(' | tail -1 | grep -oE '[0-9A-F-]{36}')"
+          xcrun simctl list devices available | grep "$DEV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" vn.onthigplx.app
+          sleep 25
+          xcrun simctl io "$DEV" screenshot shots/ios-1-mo-app.png
+          sleep 10
+          xcrun simctl io "$DEV" screenshot shots/ios-2-sau-10-giay.png
+          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "App"' --style compact | grep -iE "error|exception|⚡️" | tail -40 || true
+          xcrun simctl shutdown "$DEV" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chay-thu-ios-${{ github.run_number }}
+          path: shots/
+          retention-days: 5
 
       - name: Ký và xuất .ipa
         if: ${{ env.ASC_KEY_P8 != '' }}

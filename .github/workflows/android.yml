@@ -55,7 +55,8 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          if [ -n "$SIGNED" ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+          ./gradlew --no-daemon assembleDebug
+          if [ -n "$SIGNED" ]; then ./gradlew --no-daemon assembleRelease; fi
 
       - name: Chuyển 120 video sang gói tài nguyên cho bản .aab
         run: |
@@ -70,12 +71,51 @@ jobs:
       - name: Gom tệp kết quả
         run: |
           mkdir -p out
-          find android/app/build/outputs -name '*.apk' -exec cp {} out/ \;
-          find android/app/build/outputs -name '*.aab' -exec cp {} out/ \;
+          if [ -n "$SIGNED" ]; then
+            cp android/app/build/outputs/apk/release/*.apk out/on-thi-gplx.apk
+          else
+            cp android/app/build/outputs/apk/debug/*.apk out/on-thi-gplx-ban-thu.apk
+          fi
+          cp android/app/build/outputs/bundle/release/*.aab out/on-thi-gplx.aab
           ls -la out
 
       - uses: actions/upload-artifact@v4
         with:
           name: on-thi-gplx-android-${{ github.run_number }}
           path: out/
+          retention-days: 5
+
+      # ----- Chạy thử trên máy ảo Android -----
+      - name: Dựng .aab bản gỡ lỗi để chạy thử
+        working-directory: android
+        run: ./gradlew --no-daemon bundleDebug
+
+      - name: Tải bundletool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo google/bundletool --pattern 'bundletool-all-*.jar' -O "$RUNNER_TEMP/bundletool.jar"
+
+      - name: Bật KVM cho máy ảo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Chạy thử app trên máy ảo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tools/smoke-android.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chay-thu-android-${{ github.run_number }}
+          path: shots/
           retention-days: 5
