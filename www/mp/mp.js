@@ -16,6 +16,7 @@ var KEY = 'gplx_mp_v1';
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function store(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var TOUCH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 function pad(n) { return (n < 100 ? (n < 10 ? '00' : '0') : '') + n; }
 function vurl(id) { return BASE + 'videos/th' + pad(id) + '.mp4'; }
 export function scoreAt(sit, t) {
@@ -129,7 +130,7 @@ export function mount(root, opts) {
     if (view.tab === 'on') {
       var t = totals();
       h += '<div class="mp-sum"><div><b>' + t.n + '/120</b><span>Đã làm</span></div><div><b>' + t.f + '</b><span>Đạt 5 điểm</span></div></div>';
-      h += '<div class="mp-card" style="padding:12px 14px"><p style="margin:0">Xem video và bấm <b>Gắn cờ</b> (hoặc phím Space, hoặc chạm vào video) ngay khi thấy dấu hiệu nguy hiểm. Bấm càng sớm trong khoảng tính điểm thì điểm càng cao, tối đa 5. Bấm sớm hơn hoặc muộn hơn khoảng đó được 0 điểm. Mỗi tình huống chỉ tính lần bấm đầu tiên.</p></div>';
+      h += '<div class="mp-card" style="padding:12px 14px"><p style="margin:0">Xem video và bấm <b>Gắn cờ</b> ' + (TOUCH ? '(hoặc chạm vào video)' : '(hoặc phím Space, hoặc chạm vào video)') + ' ngay khi thấy dấu hiệu nguy hiểm. Bấm càng sớm trong khoảng tính điểm thì điểm càng cao, tối đa 5. Bấm sớm hơn hoặc muộn hơn khoảng đó được 0 điểm. Mỗi tình huống chỉ tính lần bấm đầu tiên.</p></div>';
       CH.forEach(function (c) {
         var done = 0; for (var i = c.from; i <= c.to; i++) if (st.best[i] != null) done++;
         var open = view.open === c.id;
@@ -232,7 +233,7 @@ export function mount(root, opts) {
         }
         h += '</div></div>';
       } else {
-        h += '<button class="mpp-press" data-p="press"' + (phase !== 'play' || flag != null || review ? ' disabled' : '') + '>' + (review ? 'Đang xem lại' : flag != null ? 'Đã gắn cờ' : 'Gắn cờ (Space)') + '</button>';
+        h += '<button class="mpp-press" data-p="press"' + (phase !== 'play' || flag != null || review ? ' disabled' : '') + '>' + (review ? 'Đang xem lại' : flag != null ? 'Đã gắn cờ' : (TOUCH ? 'Gắn cờ' : 'Gắn cờ (Space)')) + '</button>';
       }
       BOT.innerHTML = h;
     }

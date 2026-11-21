@@ -46,6 +46,10 @@ Rồi vào **Actions > iOS > Run workflow**. Tích ô "upload" để gửi thẳ
 
 Chưa có Secrets thì lần chạy chỉ dựng thử để kiểm tra dự án biên dịch được.
 
+## Chạy thử tự động
+
+Mỗi lần dựng, máy chủ GitHub cài app lên máy ảo Android (cả bản `.apk` lẫn bản cài từ `.aab`) rồi tự kiểm tra: mở app, đọc video, phát một tình huống, mở sa hình 3D, bấm nút quay lại. Bản iPhone được mở trên iPhone mô phỏng và chụp màn hình. Ảnh chụp nằm ở hai nhánh `chay-thu-android` và `chay-thu-ios` của kho này.
+
 ## Cập nhật nội dung app
 
 Thay nội dung trong `www/`, đẩy lên nhánh `main`. Số bản dựng tự tăng theo số lần chạy; tên phiên bản sửa ở `android/app/build.gradle` (`versionName`) và `MARKETING_VERSION` trong dự án iOS.
