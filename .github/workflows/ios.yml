@@ -58,7 +58,7 @@ jobs:
           xcrun simctl boot "$DEV"
           xcrun simctl bootstatus "$DEV" -b
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl launch "$DEV" vn.onthigplx.app
+          xcrun simctl launch "$DEV" vn.onthibanglai.app
           sleep 25
           xcrun simctl io "$DEV" screenshot shots/ios-1-mo-app.png
           sleep 10

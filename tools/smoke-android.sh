@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cài và chạy thử trên máy ảo: bản .apk (video trong app), rồi bản dựng từ .aab (video trong gói tài nguyên).
 set -uo pipefail
-PKG=vn.onthigplx.app
+PKG=vn.onthibanglai.app
 mkdir -p shots
 rc=0
 

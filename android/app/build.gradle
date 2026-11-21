@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "vn.onthigplx.app"
+    namespace = "vn.onthibanglai.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "vn.onthigplx.app"
+        applicationId "vn.onthibanglai.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Số bản dựng do máy chủ dựng truyền vào (mỗi lần đăng lên CH Play phải lớn hơn lần trước)

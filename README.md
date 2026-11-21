@@ -1,6 +1,6 @@
 # Ôn thi GPLX: bản đóng gói cho CH Play và App Store
 
-Dự án Capacitor bọc nội dung web trong thư mục `www/` thành app Android và iOS. Mã app: `vn.onthigplx.app`.
+Dự án Capacitor bọc nội dung web trong thư mục `www/` thành app Android và iOS. Mã app: `vn.onthibanglai.app`.
 
 ## Thư mục
 
@@ -42,7 +42,7 @@ Thêm 4 mục vào Secrets:
 | `ASC_ISSUER_ID` | Issuer ID (App Store Connect > Users and Access > Integrations) |
 | `ASC_KEY_P8` | toàn bộ nội dung tệp `AuthKey_XXXX.p8` (khóa cần quyền Admin để tự tạo chứng chỉ) |
 
-Rồi vào **Actions > iOS > Run workflow**. Tích ô "upload" để gửi thẳng bản dựng lên TestFlight. Trước đó cần tạo app trong App Store Connect với bundle ID `vn.onthigplx.app`.
+Rồi vào **Actions > iOS > Run workflow**. Tích ô "upload" để gửi thẳng bản dựng lên TestFlight. Trước đó cần tạo app trong App Store Connect với bundle ID `vn.onthibanglai.app`.
 
 Chưa có Secrets thì lần chạy chỉ dựng thử để kiểm tra dự án biên dịch được.
 

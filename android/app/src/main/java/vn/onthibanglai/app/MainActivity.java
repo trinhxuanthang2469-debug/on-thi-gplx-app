@@ -1,4 +1,4 @@
-package vn.onthigplx.app;
+package vn.onthibanglai.app;
 
 import com.getcapacitor.BridgeActivity;
 

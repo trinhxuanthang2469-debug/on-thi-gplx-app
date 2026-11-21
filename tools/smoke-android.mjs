@@ -3,7 +3,7 @@
 import { execSync } from 'node:child_process';
 
 const tag = process.argv[2] || 'apk';
-const PKG = 'vn.onthigplx.app';
+const PKG = 'vn.onthibanglai.app';
 const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (n) => execSync(`adb exec-out screencap -p > shots/${tag}-${n}.png`, { shell: '/bin/bash' });

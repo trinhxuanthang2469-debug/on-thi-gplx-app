@@ -1,6 +1,6 @@
 # Nội dung để dán vào CH Play và App Store
 
-Mã app (package name / bundle ID): `vn.onthigplx.app`. Phiên bản: 1.0.0.
+Mã app (package name / bundle ID): `vn.onthibanglai.app`. Phiên bản: 1.0.0.
 
 ## Tên và mô tả
 
