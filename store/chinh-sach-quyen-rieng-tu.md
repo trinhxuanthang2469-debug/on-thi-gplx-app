@@ -30,4 +30,4 @@ Nếu chính sách thay đổi, bản mới sẽ được đăng tại trang nà
 
 ## Liên hệ
 
-[EMAIL LIÊN HỆ CỦA BẠN]
+trinhxuanthang2469@gmail.com

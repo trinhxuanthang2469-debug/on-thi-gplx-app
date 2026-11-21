@@ -6,7 +6,7 @@ Mã app (package name / bundle ID): `vn.onthibanglai.app`. Phiên bản: 1.0.0.
 
 - **Tên app (tối đa 30 ký tự):** Ôn thi GPLX: 600 câu, sa hình
 - **Phụ đề App Store (tối đa 30 ký tự):** Lý thuyết, sa hình, mô phỏng
-- **Mô tả ngắn CH Play (tối đa 80 ký tự):** Ôn 600 câu lý thuyết lái xe, thi thử, sa hình và đường trường 3D. Miễn phí.
+- **Mô tả ngắn CH Play (tối đa 80 ký tự):** Ôn 600 câu lý thuyết lái xe, thi thử, sa hình và đường trường 3D.
 - **Từ khóa App Store (tối đa 100 ký tự):** gplx,bằng lái xe,600 câu,thi bằng lái,sa hình,lý thuyết lái xe,A1,B,C1,mô phỏng,biển báo
 
 **Mô tả đầy đủ:**
@@ -30,14 +30,14 @@ THỰC HÀNH MÔ PHỎNG
 TRA CỨU
 - Mức phạt theo Nghị định 168/2024/NĐ-CP, đèn cảnh báo trên táp-lô, kinh nghiệm lái xe.
 
-Ứng dụng miễn phí, không quảng cáo, không cần đăng ký tài khoản, dùng được khi không có mạng. Tiến độ học chỉ lưu trên máy của bạn.
+Ứng dụng không quảng cáo, không cần đăng ký tài khoản, dùng được khi không có mạng. Tiến độ học chỉ lưu trên máy của bạn.
 
 LƯU Ý: Ứng dụng do cá nhân phát triển để hỗ trợ ôn tập, không phải ứng dụng của cơ quan nhà nước và không đại diện cho cơ quan nào. Câu hỏi lấy từ Bộ 600 câu hỏi dùng cho sát hạch lái xe cơ giới đường bộ do Cục Cảnh sát giao thông (Bộ Công an) công bố. Quy định có thể thay đổi, bạn nên đối chiếu với thông báo chính thức của cơ quan sát hạch.
 
 ## Phân loại
 
 - Danh mục: Giáo dục (Education).
-- Độ tuổi: mọi lứa tuổi (bảng câu hỏi phân loại nội dung: không có bạo lực, không có nội dung người lớn, không cờ bạc, không mua hàng trong app).
+- Đối tượng mục tiêu trên CH Play: 18 tuổi trở lên. Mức phân loại nội dung: mọi lứa tuổi (bảng câu hỏi phân loại nội dung: không có bạo lực, không có nội dung người lớn, không cờ bạc, không mua hàng trong app).
 - Quảng cáo: không. Mua hàng trong app: không.
 - Quốc gia: Việt Nam (có thể chọn thêm nếu muốn).
 
