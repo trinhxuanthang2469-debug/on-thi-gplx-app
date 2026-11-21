@@ -912,18 +912,20 @@ ACT['none']=function(){};
    Mở mô phỏng thì thêm một mốc lịch sử; bấm Quay lại thì bấm hộ nút Thoát của mô phỏng. */
 function ovOpen(){try{history.pushState({ov:1},'');}catch(e){}}
 function ovClosed(){try{if(history.state&&history.state.ov)history.back();}catch(e){}}
-window.addEventListener('popstate',function(){
-  var pc=document.querySelector('.mpp [data-p="close"]');if(pc){pc.click();ovOpen();return;}
+function ovExit(){var done=false;
   ['simroot','mproot'].forEach(function(id){var el=document.getElementById(id);if(!el||el.hidden)return;
-    var b=el.querySelector('[data-t="exit"],[data-o="exit"],[data-a="exit"]');if(!b)return;
+    var b=el.querySelector('[data-t="exit"],[data-o="exit"],[data-a="exit"]');if(!b)return;done=true;
     try{b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));}catch(e){}   /* mô phỏng lái nghe pointerdown, phần video nghe click */
     if(!el.hidden)b.click();});
-});
-/* Nút quay lại của Android: đóng bảng đang mở, lùi một màn, hết đường lùi thì thu app xuống */
+  return done;}
+function mpClose(){var pc=document.querySelector('.mpp [data-p="close"]');if(pc)pc.click();return !!pc;}
+window.addEventListener('popstate',function(){if(mpClose()){ovOpen();return;}ovExit();});
+/* Nút quay lại của Android: đóng bảng hoặc màn đang mở, lùi một màn, hết đường lùi thì thu app xuống */
 if(NATIVE){try{var CapApp=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CapApp&&CapApp.addListener)CapApp.addListener('backButton',function(e){
     if(U.sheet){U.sheet=null;render();return;}
-    if(e&&e.canGoBack)history.back();else if(CapApp.minimizeApp)CapApp.minimizeApp();});
+    if(mpClose()||ovExit())return;
+    if(e&&e.canGoBack)history.back();else if(location.hash.length>1&&location.hash!=='#trang-chinh')location.hash='';else if(CapApp.minimizeApp)CapApp.minimizeApp();});
 }catch(e){}}
 ACT['mp-open']=function(){
   var el=document.getElementById('mproot');if(!el.hidden)return;

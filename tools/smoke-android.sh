@@ -11,9 +11,12 @@ node tools/smoke-android.mjs apk || rc=1
 adb uninstall "$PKG" || true
 
 echo "===== 2. Bản cài từ .aab (có gói video) ====="
+# Khóa tạm chỉ để cài lên máy ảo, bỏ đi sau khi chạy xong
+keytool -genkeypair -keystore "$RUNNER_TEMP/chay-thu.jks" -storepass android -keypass android -alias chaythu \
+  -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Chay thu" >/dev/null 2>&1
 java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle android/app/build/outputs/bundle/debug/app-debug.aab \
   --output "$RUNNER_TEMP/app.apks" --connected-device \
-  --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android
+  --ks "$RUNNER_TEMP/chay-thu.jks" --ks-pass pass:android --ks-key-alias chaythu --key-pass pass:android
 java -jar "$RUNNER_TEMP/bundletool.jar" install-apks --apks "$RUNNER_TEMP/app.apks"
 adb shell pm path "$PKG"
 node tools/smoke-android.mjs aab || rc=1

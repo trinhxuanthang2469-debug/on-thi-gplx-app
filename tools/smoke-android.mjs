@@ -30,15 +30,28 @@ const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('không mở được WebSocket gỡ lỗi')); });
 let seq = 0; const pend = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } };
+const send = (method, params) => new Promise((res) => { const i = ++seq; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => {
-  const r = await new Promise((res) => { const i = ++seq; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true } })); });
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
   if (r.error) throw new Error(JSON.stringify(r.error));
   if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 600));
   return r.result.result.value;
 };
 const waitFor = async (expr, sec) => { for (let i = 0; i < sec * 2; i++) { if (await ev(expr)) return true; await sleep(500); } return false; };
-const tap = (sel) => ev(`(()=>{const b=document.querySelector(${JSON.stringify(sel)});if(!b)return false;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));b.click();return true;})()`);
+// Chạm thật vào giữa phần tử (qua lệnh nhập liệu của WebView), giống ngón tay người dùng
+const tap = async (sel) => {
+  const q = JSON.stringify(sel);
+  if (!(await ev(`(()=>{const b=document.querySelector(${q});if(!b)return false;b.scrollIntoView({block:'center'});return true;})()`))) return false;
+  await sleep(400);
+  const [x, y] = await ev(`(()=>{const r=document.querySelector(${q}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()`);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await sleep(60);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(300);
+  return true;
+};
 
+await ev(`window.__back=[];try{Capacitor.Plugins.App.addListener('backButton',e=>__back.push(e.canGoBack))}catch(e){__back.push('ERR '+e)};1`);
 await ev(`window.__errs=[];addEventListener('error',e=>__errs.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>__errs.push('rejection: '+String(e.reason)));1`);
 check('màn hình đầu hiện ra', await waitFor(`!!document.querySelector('.welcome,.home-header')`, 40), true);
 
@@ -85,9 +98,13 @@ check('nút quay lại đóng mục mô phỏng', await ev(`document.getElementB
 await tap('.func-card[data-act="sim-open"]');
 const simOk = await waitFor(`!!document.querySelector('.sim .ov .go')`, 90);
 check('mở sa hình 3D', simOk, true);
-if (simOk) { await ev(`document.querySelector('.sim .ov .go').click();1`); await sleep(8000); shot('5-sa-hinh'); back(); await sleep(1500);
+if (simOk) { await tap('.sim .ov .go'); await sleep(8000); shot('5-sa-hinh'); back(); await sleep(1500);
   check('nút quay lại thoát sa hình', await ev(`document.getElementById('simroot').hidden`), true); }
 
+await tap('.bottom-nav a[href="#hoc"]'); await sleep(800);
+const h1 = await ev(`location.hash`); back(); await sleep(1500);
+check('nút quay lại lùi về trang chính', h1 === '#hoc' && (await ev(`location.hash`)) !== '#hoc' && (await ev(`!!document.querySelector('.home-header')`)), [h1, await ev(`location.hash`)]);
+console.log('INFO các lần bấm quay lại app nhận được (canGoBack): ' + await ev(`JSON.stringify(window.__back)`));
 const errs = await ev(`JSON.stringify(window.__errs)`);
 check('không có lỗi JavaScript', errs === '[]', errs);
 back(); await sleep(2500);
