@@ -659,7 +659,7 @@ function render(){
   if(!S.chosen&&U.view!=='home')U.view='home';
   var map={home:vHome,hoc:vHoc,thi:vThi,bien:vBien,tiendo:vTiendo,tim:vTim,bode:vBode,haysai:vHaysai,doc:vDoc},v=$('#view');
   v.innerHTML=map[U.view]();
-  var key=U.view+'|'+location.hash+'|'+(U.practice?U.practice.from+U.practice.i:'')+'|'+(U.exam?U.exam.i+':'+U.exam.done:'');
+  var key=(S.chosen?'':'w')+U.view+'|'+location.hash+'|'+(U.practice?U.practice.from+U.practice.i:'')+'|'+(U.exam?U.exam.i+':'+U.exam.done:'');
   if(key!==lastKey){v.scrollTop=0;lastKey=key;}
   var tabs=document.querySelectorAll('.bottom-nav a');
   for(var i=0;i<tabs.length;i++)tabs[i].setAttribute('aria-current',tabs[i].getAttribute('data-v')===U.view?'page':'false');
