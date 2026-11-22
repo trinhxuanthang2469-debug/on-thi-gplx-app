@@ -1,0 +1,54 @@
+# Tạo khóa ký Android ngay trên máy chủ GitHub, không cần cài Java trên máy bạn.
+# CHỈ CHẠY MỘT LẦN. Chạy xong tải tệp "khoa-ky-android" ở cuối trang lần chạy (tệp tự xóa sau 1 ngày).
+name: Tạo khóa ký Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  tao-khoa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Tạo khóa và tệp hướng dẫn
+        run: |
+          set -euo pipefail
+          PASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$PASS"
+          mkdir -p out
+          keytool -genkeypair -keystore out/upload.jks -storetype PKCS12 \
+            -storepass "$PASS" -keypass "$PASS" -alias upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=On thi GPLX" >/dev/null 2>&1
+          {
+            echo "KHÓA KÝ ANDROID CỦA APP ÔN THI GPLX"
+            echo "Giữ kỹ cả thư mục này (tệp upload.jks và mật khẩu). Không gửi cho ai."
+            echo
+            echo "Vào kho mã trên GitHub: Settings > Secrets and variables > Actions > New repository secret."
+            echo "Tạo 4 mục, mỗi mục gồm Tên (Name) và Giá trị (Secret) như dưới đây."
+            echo
+            echo "===== 1. Name: ANDROID_KEYSTORE_PASSWORD ====="
+            echo "$PASS"
+            echo
+            echo "===== 2. Name: ANDROID_KEY_PASSWORD ====="
+            echo "$PASS"
+            echo
+            echo "===== 3. Name: ANDROID_KEY_ALIAS ====="
+            echo "upload"
+            echo
+            echo "===== 4. Name: ANDROID_KEYSTORE_BASE64 (dán nguyên dòng dài bên dưới) ====="
+            base64 -w0 out/upload.jks
+            echo
+          } > out/4-muc-secrets.txt
+          ls -la out | awk '{print $5, $9}'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khoa-ky-android
+          path: out/
+          retention-days: 1

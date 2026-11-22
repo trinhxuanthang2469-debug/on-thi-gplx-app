@@ -14,7 +14,11 @@ Dự án Capacitor bọc nội dung web trong thư mục `www/` thành app Andro
 1. Vào tab **Actions**, chọn **Android**, bấm **Run workflow**.
 2. Khi chạy xong, tải tệp kết quả ở cuối trang của lần chạy đó: `.aab` để đưa lên CH Play, `.apk` để cài trực tiếp.
 
-Muốn đưa lên CH Play, bản dựng phải được ký bằng khóa của bạn. Tạo khóa một lần trên máy bạn (cần Java) rồi giữ tệp và mật khẩu thật kỹ:
+Muốn đưa lên CH Play, bản dựng phải được ký bằng khóa của bạn.
+
+**Cách dễ nhất (không cần cài gì):** vào tab **Actions**, chọn **Tạo khóa ký Android**, bấm **Run workflow** (chỉ chạy một lần). Chạy xong, tải tệp `khoa-ky-android` ở cuối trang lần chạy đó, giải nén, mở `4-muc-secrets.txt` và làm theo: tạo 4 mục Secrets với giá trị ghi sẵn trong tệp. Giữ kỹ thư mục vừa tải; tệp trên GitHub tự xóa sau 1 ngày.
+
+**Cách tự làm trên máy (cần Java):** Tạo khóa một lần trên máy bạn (cần Java) rồi giữ tệp và mật khẩu thật kỹ:
 
 ```
 keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
