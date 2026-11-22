@@ -149,6 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;tex
 :root[data-theme="dark"] .seg .btn[aria-pressed="true"]{color:#BFDBFE}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg .btn[aria-pressed="true"]{color:#BFDBFE}}
 .foot{font-size:12px;color:var(--text-secondary);text-align:center;margin-top:16px}
+.foot a{color:var(--primary,#1D4ED8);text-decoration:underline}
 
 /* Học theo chương */
 .chapter-list{display:flex;flex-direction:column;gap:12px}
@@ -632,7 +633,7 @@ function vTiendo(){
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:12px">Tiến độ từng chương</div>'+CHAPTERS.map(function(c){var l=inCh(c.id),d=learnedIn(l);return l.length?'<div class="ch-row"><div class="top"><span>'+esc(c.name)+'</span><span>'+Math.round(d/l.length*100)+'%</span></div>'+pbar(d,l.length)+'</div>':'';}).join('')+'</div>'+
     progressCharts()+offlineCard()+
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:8px">Lịch sử thi thử</div>'+(n?S.exams.map(function(e,i){var dt=new Date(e.t);return '<div class="history-item"><div><div style="font-weight:500">Thi thử #'+(n-i)+'</div><div class="muted">'+dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+', hạng '+esc(e.hang)+'</div></div><div class="history-score '+(e.pass?'pass':'fail')+'">'+e.score+'/'+e.total+' '+(e.pass?'Đạt':'Không đạt')+'</div></div>';}).join(''):'<p class="muted">Bạn chưa làm bài thi thử nào. Bấm nút tròn ở giữa thanh dưới để thi thử.</p>')+'</div>'+
-    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản 1.0. Tiến độ chỉ lưu trên thiết bị này, app không thu thập hay gửi đi dữ liệu nào.</p>';
+    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản 1.0. Tiến độ chỉ lưu trên thiết bị này, app không thu thập hay gửi đi dữ liệu nào. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
 }
 function renderSheet(){
   var el=$('#scrim'),sh=U.sheet;
