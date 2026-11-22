@@ -87,6 +87,18 @@ jobs:
           path: out/
           retention-days: 5
 
+      # Khi chạy tay và đã có khóa ký: đăng tệp lên mục Releases để tải thẳng tệp .aab, không phải giải nén
+      - name: Đăng tệp lên mục Releases của kho mã
+        if: ${{ env.SIGNED == '1' && github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ban-dung-${{ github.run_number }}"
+          gh release create "$TAG" out/on-thi-gplx.aab out/on-thi-gplx.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Bản dựng ${{ github.run_number }} (1.0.0)" \
+            --notes "on-thi-gplx.aab: tải lên CH Play. on-thi-gplx.apk: cài trực tiếp vào điện thoại Android."
+
       # ----- Chạy thử trên máy ảo Android -----
       - name: Dựng .aab bản gỡ lỗi để chạy thử
         working-directory: android
