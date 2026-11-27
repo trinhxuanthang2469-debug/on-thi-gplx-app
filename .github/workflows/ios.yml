@@ -67,6 +67,7 @@ jobs:
           xcrun simctl shutdown "$DEV" || true
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: chay-thu-ios-${{ github.run_number }}
@@ -109,6 +110,7 @@ jobs:
         run: rm -rf ~/.appstoreconnect
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: ${{ env.ASC_KEY_P8 != '' }}
         with:
           name: on-thi-gplx-ios-${{ github.run_number }}

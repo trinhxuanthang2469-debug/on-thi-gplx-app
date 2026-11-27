@@ -82,6 +82,7 @@ jobs:
           ls -la out
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: on-thi-gplx-android-${{ github.run_number }}
           path: out/
@@ -134,6 +135,7 @@ jobs:
           script: bash tools/smoke-android.sh
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: chay-thu-android-${{ github.run_number }}
