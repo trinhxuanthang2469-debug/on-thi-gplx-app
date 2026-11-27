@@ -1,0 +1,48 @@
+2026-11-27 21:48:34.962 App[4820:19825] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/567C7A39-32BE-4D83-9E9B-4231B8EDAE40/data/Containers/Data/Application/A270DC13-62E8-411B-B946-07E9971F3DE2/Library/Cookies/vn.onthibanglai.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  To Native ->  App addListener 48030804
+⚡️  WebView loaded
+⚡️  [log] - [tour] 1 chọn hạng B
+⚡️  [log] - [tour] bấm .welcome .hang-opt[data-id="B"]
+⚡️  [log] - [tour] 2 trang chính
+⚡️  [log] - [tour] 3 thi thử
+⚡️  [log] - [tour] bấm .func-card[data-v="thi-thu"]
+⚡️  [log] - [tour] bấm [data-act="exam-start"]
+⚡️  [log] - [tour] bấm .answer[data-i="1"]
+⚡️  [log] - [tour] bấm [data-act="exam-next"]
+⚡️  [log] - [tour] bấm .answer[data-i="0"]
+⚡️  [log] - [tour] bấm [data-act="exam-next"]
+⚡️  [log] - [tour] bấm .answer[data-i="3"]
+⚡️  [log] - [tour] bấm [data-act="exam-next"]
+⚡️  [log] - [tour] bấm [data-act="submit-ask"]
+⚡️  [log] - [tour] bấm #scrim [data-act="submit"]
+⚡️  [log] - [tour] 4 học theo chương
+⚡️  [log] - [tour] bấm a.nav-item[data-v="hoc"]
+⚡️  [log] - [tour] bấm [data-act="chapter"]
+⚡️  [log] - [tour] bấm .answer[data-i="1"]
+⚡️  [log] - [tour] bấm [data-act="back"]
+⚡️  [log] - [tour] 5 sa hình
+⚡️  [log] - [tour] bấm a.nav-item[data-v="home"]
+⚡️  [log] - [tour] bấm .func-card[data-act="sim-open"]
+⚡️  [log] - [tour] bấm .sim [data-o="mode"][data-v="auto"]
+⚡️  [log] - [tour] bấm .sim .ov [data-o="start"]
+⚡️  [log] - [tour] bấm .sim [data-t="belt"]
+⚡️  [log] - [tour] bấm .sim [data-t="sigL"]
+⚡️  [log] - [tour] bấm .sim [data-t="hand"]
+⚡️  [log] - [tour] vào số D
+⚡️  [log] - [tour] giữ .sim .pd.gas 3600ms
+⚡️  [log] - [tour] giữ .sim .pd.brk 1800ms
+⚡️  [log] - [tour] bấm .sim [data-t="exit"]
+⚡️  [log] - [tour] 6 120 tình huống
+⚡️  [log] - [tour] bấm .func-card[data-act="mp-open"]
+⚡️  [log] - [tour] bấm .mp-it[data-v="1"]
+⚡️  [log] - [tour] bấm khi thấy nguy hiểm
+⚡️  [log] - [tour] bấm [data-p="close"][aria-label="Đóng"]
+⚡️  [log] - [tour] bấm [data-a="exit"][aria-label="Quay lại"]
+⚡️  [log] - [tour] 7 biển báo
+⚡️  [log] - [tour] bấm a.nav-item[data-v="bien"]
+⚡️  [log] - [tour] bấm [data-act="sign"]
+⚡️  [log] - [tour] bấm #scrim [data-act="sheet-close"]
+⚡️  [log] - [tour] 8 tiến độ
+⚡️  [log] - [tour] bấm a.nav-item[data-v="tiendo"]
+⚡️  [log] - [tour] xong
