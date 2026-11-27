@@ -9,10 +9,13 @@ on:
       ref:
         description: 'Mã nguồn cần quay (commit của bản đã gửi duyệt)'
         default: 'f2d2897'
+      runner:
+        description: 'Máy Mac của GitHub'
+        default: 'macos-26'
 
 jobs:
   record:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner }}
     permissions:
       contents: write
     timeout-minutes: 50
@@ -33,9 +36,13 @@ jobs:
 
       - name: Chọn bản Xcode mới nhất
         run: |
-          XC="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          ls -d /Applications/Xcode*.app
+          XC="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_RC' | sort -V | tail -1)"
           sudo xcode-select -s "$XC"
           xcodebuild -version
+          xcrun simctl list runtimes
+          # Apple muốn quay trên iOS mới nhất: tải bộ giả lập iOS mới nhất mà bản Xcode này hỗ trợ
+          xcodebuild -downloadPlatform iOS || echo "Không tải thêm được bộ giả lập iOS"
           xcrun simctl list runtimes
 
       - name: Cài thư viện, chép web vào dự án iOS, chèn kịch bản bấm
@@ -86,6 +93,10 @@ jobs:
           sleep 3
           kill -INT $RPID; wait $RPID || true
           sw_vers; xcrun simctl list devices | grep quay
+          command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null
+          # Nén lại để dưới giới hạn tệp của GitHub, giữ độ nét 1920 điểm chiều cao
+          ffmpeg -loglevel error -y -i rec/ghi-man-hinh.mp4 -vf "scale=-2:1920,fps=30" -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart rec/video-app-review.mp4
+          rm rec/ghi-man-hinh.mp4
           ls -la rec
           echo "Kết quả kịch bản: ${OK:-chưa xong}"
           [ -n "$OK" ]
