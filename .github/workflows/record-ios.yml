@@ -1,0 +1,101 @@
+# Quay video app trên iPhone mô phỏng (cho Apple App Review xem luồng dùng chính).
+# Dựng lại đúng mã nguồn của bản đã gửi duyệt (ref), chèn kịch bản bấm tự động tools/tour/tour.js
+# (chỉ có trong bản quay video, không có trong bản phát hành), rồi quay màn hình từ lúc mở app.
+name: Quay video iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Mã nguồn cần quay (commit của bản đã gửi duyệt)'
+        default: 'f2d2897'
+
+jobs:
+  record:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lấy kịch bản bấm từ nhánh chính, chuyển mã nguồn về bản cần quay
+        run: |
+          cp tools/tour/tour.js "$RUNNER_TEMP/tour.js"
+          git checkout --force "${{ inputs.ref }}"
+          git log -1 --oneline
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Chọn bản Xcode mới nhất
+        run: |
+          XC="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Cài thư viện, chép web vào dự án iOS, chèn kịch bản bấm
+        run: |
+          npm ci
+          npx cap sync ios
+          cp "$RUNNER_TEMP/tour.js" ios/App/App/public/tour.js
+          perl -0pi -e 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
+          grep -c 'tour.js' ios/App/App/public/index.html
+
+      - name: Dựng cho máy mô phỏng
+        run: |
+          set -eo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -15
+
+      - name: Quay video
+        run: |
+          set -eo pipefail
+          mkdir -p rec
+          APP="$(find "$RUNNER_TEMP/dd/Build/Products" -name 'App.app' -maxdepth 2 | head -1)"
+          RT="$(xcrun simctl list runtimes | grep -E '^iOS' | grep -v unavailable | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.[A-Za-z0-9-]+')"
+          echo "Hệ điều hành: $RT"
+          DT="$(xcrun simctl list devicetypes | grep -oE 'com\.apple\.CoreSimulator\.SimDeviceType\.iPhone-[0-9]+-Pro\b' | sort -V | tail -1)"
+          echo "Máy: $DT"
+          DEV="$(xcrun simctl create quay "$DT" "$RT")"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$DEV" "$APP"
+          sleep 8
+          xcrun simctl io "$DEV" screenshot rec/0-man-hinh-chinh.png
+          xcrun simctl io "$DEV" recordVideo --codec=h264 --force rec/ghi-man-hinh.mp4 &
+          RPID=$!
+          sleep 4
+          # --console-pty: lấy dòng console.log của app (Capacitor in ra stdout) để biết kịch bản chạy tới đâu
+          xcrun simctl launch --console-pty "$DEV" vn.onthibanglai.app > rec/console.txt 2>&1 &
+          T0=$(date +%s); OK=""
+          while [ $(( $(date +%s) - T0 )) -lt 420 ]; do
+            sleep 10
+            L="$(grep -a '\[tour\]' rec/console.txt || true)"
+            [ -n "$L" ] && echo "$L" | tail -1
+            if echo "$L" | grep -q '\[tour\] xong'; then OK=1; break; fi
+            if echo "$L" | grep -q 'LỖI'; then break; fi
+            xcrun simctl io "$DEV" screenshot "rec/t$(( $(date +%s) - T0 )).png" >/dev/null 2>&1 || true
+          done
+          sleep 3
+          kill -INT $RPID; wait $RPID || true
+          sw_vers; xcrun simctl list devices | grep quay
+          ls -la rec
+          echo "Kết quả kịch bản: ${OK:-chưa xong}"
+          [ -n "$OK" ]
+
+      - name: Lưu video vào nhánh quay-video-ios
+        if: always()
+        run: |
+          [ -d rec ] || exit 0
+          cd rec
+          git init -q -b quay-video-ios
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Video lần ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" quay-video-ios
