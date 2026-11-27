@@ -105,9 +105,22 @@ await tap('.bottom-nav a[href="#hoc"]'); await sleep(800);
 const h1 = await ev(`location.hash`); back(); await sleep(1500);
 check('nút quay lại lùi về trang chính', h1 === '#hoc' && (await ev(`location.hash`)) !== '#hoc' && (await ev(`!!document.querySelector('.home-header')`)), [h1, await ev(`location.hash`)]);
 console.log('INFO các lần bấm quay lại app nhận được (canGoBack): ' + await ev(`JSON.stringify(window.__back)`));
+await tap('.bottom-nav a[href="#tien-do"]'); await sleep(1000);
+const acts = await ev(`JSON.stringify([...document.querySelectorAll('.app-actions .btn')].map(b=>b.textContent))`);
+check('trang Tiến độ có nút Chia sẻ và Đánh giá', acts === '["Chia sẻ app","Đánh giá app"]', acts);
+check('có plugin chia sẻ và mở cửa hàng', await ev(`!!(Capacitor.Plugins.Share&&Capacitor.Plugins.AppLauncher)`), true);
+// Lùi dần về trang chính; khi hết đường lùi, lần bấm đầu chỉ hiện nhắc chứ chưa thoát
+let t1 = '';
+for (let k = 0; k < 8; k++) {
+  back(); await sleep(900);
+  t1 = await ev(`(document.getElementById('toast')||{}).className+'|'+(document.getElementById('toast')||{}).textContent`);
+  if (/ on\b|^toast on/.test(t1)) break;
+}
+check('bấm quay lại lần đầu ở trang chính chỉ hiện nhắc, chưa thoát', /on/.test(t1) && /lần nữa/.test(t1), t1);
 const errs = await ev(`JSON.stringify(window.__errs)`);
 check('không có lỗi JavaScript', errs === '[]', errs);
-back(); await sleep(2500);
+await sleep(2600);
+back(); await sleep(300); back(); await sleep(2500);
 console.log('INFO sau khi bấm quay lại ở trang chính, cửa sổ đang mở: ' + sh(`adb shell dumpsys window | grep -E 'mCurrentFocus' || true`));
 ws.close();
 console.log(fails.length ? 'KẾT QUẢ: ' + fails.length + ' mục hỏng' : 'KẾT QUẢ: tất cả đều đạt');

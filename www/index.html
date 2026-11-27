@@ -150,6 +150,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;tex
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg .btn[aria-pressed="true"]{color:#BFDBFE}}
 .foot{font-size:12px;color:var(--text-secondary);text-align:center;margin-top:16px}
 .foot a{color:var(--primary,#1D4ED8);text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:rgba(17,24,39,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;max-width:calc(100% - 48px);text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9999}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.app-actions{display:flex;gap:12px;margin-bottom:12px}.app-actions .btn{flex:1}
 
 /* Học theo chương */
 .chapter-list{display:flex;flex-direction:column;gap:12px}
@@ -633,7 +636,8 @@ function vTiendo(){
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:12px">Tiến độ từng chương</div>'+CHAPTERS.map(function(c){var l=inCh(c.id),d=learnedIn(l);return l.length?'<div class="ch-row"><div class="top"><span>'+esc(c.name)+'</span><span>'+Math.round(d/l.length*100)+'%</span></div>'+pbar(d,l.length)+'</div>':'';}).join('')+'</div>'+
     progressCharts()+offlineCard()+
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:8px">Lịch sử thi thử</div>'+(n?S.exams.map(function(e,i){var dt=new Date(e.t);return '<div class="history-item"><div><div style="font-weight:500">Thi thử #'+(n-i)+'</div><div class="muted">'+dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+', hạng '+esc(e.hang)+'</div></div><div class="history-score '+(e.pass?'pass':'fail')+'">'+e.score+'/'+e.total+' '+(e.pass?'Đạt':'Không đạt')+'</div></div>';}).join(''):'<p class="muted">Bạn chưa làm bài thi thử nào. Bấm nút tròn ở giữa thanh dưới để thi thử.</p>')+'</div>'+
-    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản 1.0. Tiến độ chỉ lưu trên thiết bị này, app không thu thập hay gửi đi dữ liệu nào. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
+    '<div class="app-actions"><button class="btn btn-outline" data-act="share-app">Chia sẻ app</button>'+(NATIVE?'<button class="btn btn-outline" data-act="rate-app">Đánh giá app</button>':'')+'</div>'+
+    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản '+APP_VER+'. Tiến độ chỉ lưu trên thiết bị này, app không thu thập hay gửi đi dữ liệu nào. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
 }
 function renderSheet(){
   var el=$('#scrim'),sh=U.sheet;
@@ -806,6 +810,31 @@ function docBody(x){
 var OFF={sw:false,vid:null,busy:false,n:0};
 /* Bản cài từ CH Play, App Store (Capacitor): mọi tệp, kể cả 120 video, đã nằm sẵn trong app nên không cần service worker và không cần tải thêm. */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+var APP_VER='1.0.1';
+var PLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
+var STORE={play:'https://play.google.com/store/apps/details?id=vn.onthibanglai.app',ios:'https://apps.apple.com/app/id6839920481'};
+function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
+  t.textContent=msg;clearTimeout(t._h);requestAnimationFrame(function(){t.classList.add('on');});t._h=setTimeout(function(){t.classList.remove('on');},ms||2000);}
+function plug(n){return NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;}
+function shareApp(){
+  var title='Ôn thi GPLX: 600 câu, sa hình';
+  var link=PLAT==='ios'?STORE.ios:PLAT==='android'?STORE.play:null;
+  var text='Ôn thi bằng lái xe miễn phí: 600 câu lý thuyết, thi thử, sa hình 3D và 120 tình huống. Không quảng cáo.';
+  var full=link?text:text+'\nAndroid: '+STORE.play+'\niPhone: '+STORE.ios;
+  var Sh=plug('Share');
+  if(Sh&&Sh.share){Sh.share({title:title,text:full,url:link||undefined,dialogTitle:'Chia sẻ app'}).catch(function(){});return;}
+  if(navigator.share){navigator.share({title:title,text:full}).catch(function(){});return;}
+  var done=function(){toast('Đã chép đường link, bạn dán vào tin nhắn để gửi.',2600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(done,function(){toast('Không chép được, hãy gửi link: '+STORE.play,3500);});}
+  else toast('Link app: '+STORE.play,3500);
+}
+function rateApp(){
+  var L=plug('AppLauncher');
+  var url=PLAT==='ios'?'itms-apps://itunes.apple.com/app/id6839920481?action=write-review':'market://details?id=vn.onthibanglai.app';
+  var web=PLAT==='ios'?STORE.ios+'?action=write-review':STORE.play;
+  if(L&&L.openUrl){L.openUrl({url:url}).then(function(r){if(r&&r.completed===false)L.openUrl({url:web});}).catch(function(){L.openUrl({url:web}).catch(function(){});});return;}
+  window.open(web,'_blank','noopener');
+}
 function offlineCard(){
   if(NATIVE||!('serviceWorker' in navigator)||!('caches' in window))return '';
   var st=OFF.busy?'Đang tải '+OFF.n+'/120 video…':OFF.vid===120?'Đã tải đủ 120 video, xem được khi không có mạng.':'Lý thuyết, biển báo, sa hình và đường trường đã dùng được khi không có mạng'+(OFF.sw?'.':' sau lần mở đầu.')+' 120 video mô phỏng (khoảng 175 MB) cần tải thêm.';
@@ -863,6 +892,8 @@ function startPractice(list,title,from){
 
 /* ===== SỰ KIỆN ===== */
 var ACT={
+ 'share-app':function(){shareApp();return false;},
+ 'rate-app':function(){rateApp();return false;},
  'pick-hang':function(){U.sheet={type:'hang'};},
  'sheet-close':function(){U.sheet=null;},
  'set-hang':function(d){
@@ -926,7 +957,7 @@ if(NATIVE){try{var CapApp=window.Capacitor.Plugins&&window.Capacitor.Plugins.App
   if(CapApp&&CapApp.addListener)CapApp.addListener('backButton',function(e){
     if(U.sheet){U.sheet=null;render();return;}
     if(mpClose()||ovExit())return;
-    if(e&&e.canGoBack)history.back();else if(location.hash.length>1&&location.hash!=='#trang-chinh')location.hash='';else if(CapApp.minimizeApp)CapApp.minimizeApp();});
+    if(e&&e.canGoBack)history.back();else if(location.hash.length>1&&location.hash!=='#trang-chinh')location.hash='';else{var now=Date.now();if(now-(window._lastBack||0)<2000){window._lastBack=0;if(CapApp.minimizeApp)CapApp.minimizeApp();}else{window._lastBack=now;toast('Bấm quay lại lần nữa để thoát');}}});
 }catch(e){}}
 ACT['mp-open']=function(){
   var el=document.getElementById('mproot');if(!el.hidden)return;
