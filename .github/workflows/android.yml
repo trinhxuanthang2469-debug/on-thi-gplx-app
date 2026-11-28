@@ -95,9 +95,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ban-dung-${{ github.run_number }}"
+          VN="$(grep -oE 'versionName "[^"]+"' android/app/build.gradle | cut -d'"' -f2)"
           gh release create "$TAG" out/on-thi-gplx.aab out/on-thi-gplx.apk \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "Bản dựng ${{ github.run_number }} (1.0.0)" \
+            --title "Bản dựng ${{ github.run_number }} ($VN)" \
             --notes "on-thi-gplx.aab: tải lên CH Play. on-thi-gplx.apk: cài trực tiếp vào điện thoại Android."
 
       # ----- Chạy thử trên máy ảo Android -----
