@@ -4,6 +4,7 @@ import * as THREE from '../lib/three.module.min.js';
 import { R, ROAD_BAI, drivableRoad, buildRoad, QA, QA_NOTE, COMMON_ERRORS } from './road.js';
 import { YW, YH, YPPM, Y, LANES, L4X, L6Y, SLOTS, paintYard, laneAt, laneOf, slotOf, vetY } from './yard.js';
 import { TAP_BAI, HILL, hillAt, STOP_X, tapWarnings } from './tap.js';
+import { LESSON, COMMON, stepText, LEGS, legsOf, firstLeg, startPose, tracker, pilot } from './guide.js';
 
 const W = 124, H = 100, PPM = 12, L = 2.6, OV = 0.9, HALF = 0.75;
 const RATIO = { 1: 450, 2: 240, 3: 164, 4: 120, 5: 95, R: 450 };
@@ -208,6 +209,40 @@ const CSS = `
 .ov dl{margin:8px 0 0}.ov dt{font-weight:600;font-size:13.5px;margin-top:8px;color:#e8eefc}.ov dd{margin:2px 0 0;font-size:13px;color:#aeb9d3;line-height:1.45}
 .ov .err{margin:6px 0 0;padding-left:18px;font-size:13px;color:#c6d0e6;line-height:1.5}
 .tg-row.road{grid-template-columns:repeat(6,1fr)}
+/* xem mẫu, luyện từng bài, chế độ dễ */
+.demo-bar{position:absolute;left:8px;right:8px;bottom:70px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.demo-bar[hidden]{display:none}
+.demo-bar button{background:rgba(11,18,32,.84);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;min-width:54px}
+.demo-bar button.pri{background:#2563eb}
+.hud-bai em{font-style:normal;font-size:11px;font-weight:700;color:#39e27a;display:block;margin-bottom:1px}
+.hud-bai i.hint{color:#8ec5ff}
+.wheel{position:relative}
+.wl{position:absolute;left:0;right:0;bottom:-4px;font-size:11px;font-weight:700;color:#c6d0e6;text-align:center;white-space:nowrap;pointer-events:none}
+.ez-row{display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;gap:8px;align-items:stretch}
+.ez-row[hidden]{display:none}
+.ez{min-height:88px;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ez small{font-size:11px;font-weight:600;opacity:.85}
+.ez.go{--k1:#2fcf76;--k2:#168a4a;--ks:#0b4d28}
+.ez.brk{--k1:#e0464e;--k2:#a3222a;--ks:#5c0e13}
+.ez-w{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ez-w svg{width:56px;height:56px}
+.ez-w span{font-size:11px;font-weight:700;color:#c6d0e6;white-space:nowrap}
+.sim.easy .mid-row,.sim.easy .pd-row,.sim.easy .tg-row .key[data-t=belt],.sim.easy .tg-row .key[data-t=eng],.sim.easy .tg-row .key[data-t=hand]{display:none}
+.sim.easy .tg-row{grid-template-columns:1fr 1fr}
+.ov .ls-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ov .ls-head span{font-size:12px;font-weight:700;color:#8fa0c4}
+.ov canvas.ls-map{width:100%;border-radius:14px;background:#5d9c4e;display:block}
+.ov .blk{background:#131c30;border-radius:12px;padding:12px}
+.ov .blk h3{margin:0 0 6px;font-size:13px;color:#8fa0c4;font-weight:700}
+.ov .blk p{color:#dbe4f7}
+.ov ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:#dbe4f7}
+.ov .blk ul{max-height:none}
+.ov .blk li{background:#0f1729}
+.ov .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ov .opt.sm{padding:10px 14px}
+.ov .opt.sm b{font-size:14px}
+.ov .opt.done em{color:#39e27a;font-style:normal;font-weight:700;font-size:13px;float:right}
+.ov .go2{background:#16264d;border:2px solid #2563eb;border-radius:12px;padding:12px;font-weight:700;font-size:16px;text-align:center}
 .cmd{position:absolute;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffd21f;color:#1a1300;border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .cmd.on{opacity:1}
 /* xoay ngang: khung 3D phủ kín màn hình, nút bấm nằm đè lên như game lái xe */
@@ -233,6 +268,13 @@ const CSS = `
 .hud-map{width:84px;height:84px}
 .hud-bai{max-width:52%;flex:0 1 auto}
 .hud-top{justify-content:space-between}
+.ez-row{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:12px;grid-template-columns:104px 104px 1fr 104px 104px;pointer-events:none}
+.ez-row .ez{pointer-events:auto;min-height:74px;opacity:.93}
+.ez-row .ez.brk{grid-column:4}.ez-row .ez.go{grid-column:5}
+.ez-w{position:absolute;left:76px;bottom:84px;width:64px}
+.sim.easy .tg-row{left:calc(240px + env(safe-area-inset-left));right:calc(240px + env(safe-area-inset-right));bottom:96px}
+.sim.easy .dash{left:calc(240px + env(safe-area-inset-left));right:calc(240px + env(safe-area-inset-right))}
+.demo-bar{left:calc(176px + env(safe-area-inset-left));right:calc(252px + env(safe-area-inset-right));bottom:104px}
 }
 `;
 
@@ -242,6 +284,7 @@ export function mount(root, opts = {}) {
   <div class="sim-view"><canvas class="gl"></canvas>
     <div class="hud-top"><div class="hud-box hud-score"><b id="sScore">100</b><span id="sScoreL">điểm</span><span id="sTime">00:00</span></div>
       <div class="hud-box hud-bai"><b id="sBai"></b><span id="sTip"></span><i id="sDist"></i></div><canvas class="hud-map" id="sMap" width="192" height="192"></canvas></div>
+    <div class="demo-bar" id="sDemo" hidden><button data-d="pause">Tạm dừng</button><button data-d="speed">1×</button><button data-d="take" class="pri">Tự lái từ đây</button><button data-d="stop">Dừng</button></div>
     <div class="hud-toast" id="sToast" role="status"></div><div class="cmd" id="sCmd" role="status" aria-live="assertive"></div>
     <div class="dash"><div class="sig" id="sL">◀</div><div class="spd"><b id="sSpd">0</b><span>km/h</span></div>
       <div class="mid"><div class="rpm"><i id="sRpm"></i></div><div class="lamps"><span id="lBelt">Dây an toàn</span><span id="lHand">Phanh tay</span><span id="lEng">Máy</span></div></div>
@@ -249,9 +292,12 @@ export function mount(root, opts = {}) {
   </div>
   <div class="sim-ctl">
     <div class="tg-row${opts.course === 'road' ? ' road' : ''}"><button class="tg key sig" data-t="sigL">◀ Xi nhan<br>trái</button><button class="tg key" data-t="belt">Dây<br>an toàn</button><button class="tg key" data-t="eng">Đề máy</button><button class="tg key" data-t="hand">Phanh<br>tay</button><button class="tg key sig" data-t="sigR">Xi nhan<br>phải ▶</button>${opts.course === 'road' ? '<button class="tg key" data-t="horn">Còi</button>' : ''}</div>
-    <div class="mid-row"><div class="wheel" id="sWheel" aria-label="Vô lăng"><svg viewBox="0 0 200 200"><g id="sWheelG"><circle cx="100" cy="100" r="86" fill="none" stroke="#2b3550" stroke-width="20"/><circle cx="100" cy="100" r="86" fill="none" stroke="#3d4a6b" stroke-width="12"/><path d="M100 100 20 92M100 100 180 92M100 100v84" stroke="#3d4a6b" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="100" r="26" fill="#2b3550" stroke="#566489" stroke-width="3"/><rect x="94" y="6" width="12" height="18" rx="3" fill="#ffd21f"/></g></svg></div>
+    <div class="mid-row"><div class="wheel" id="sWheel" aria-label="Vô lăng"><svg viewBox="0 0 200 200"><g id="sWheelG"><circle cx="100" cy="100" r="86" fill="none" stroke="#2b3550" stroke-width="20"/><circle cx="100" cy="100" r="86" fill="none" stroke="#3d4a6b" stroke-width="12"/><path d="M100 100 20 92M100 100 180 92M100 100v84" stroke="#3d4a6b" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="100" r="26" fill="#2b3550" stroke="#566489" stroke-width="3"/><rect x="94" y="6" width="12" height="18" rx="3" fill="#ffd21f"/></g></svg><div class="wl" id="sWl"></div></div>
       <div class="side"><div class="shifter" id="sShift" aria-label="Cần số"></div><div class="mini-row"><button class="mini key" data-t="view">Đổi góc nhìn</button><button class="mini key" data-t="exit">Thoát</button></div></div></div>
     <div class="pd-row" id="sPedals"></div>
+    <div class="ez-row" id="sEasy" hidden><button class="ez key" data-e="L" aria-label="Đánh lái trái">◀<small>Trái</small></button><button class="ez key" data-e="R" aria-label="Đánh lái phải">▶<small>Phải</small></button>
+      <div class="ez-w"><svg viewBox="0 0 200 200"><g id="sWheelE"><circle cx="100" cy="100" r="80" fill="none" stroke="#3d4a6b" stroke-width="22"/><path d="M100 100 24 92M100 100 176 92M100 100v80" stroke="#3d4a6b" stroke-width="18" stroke-linecap="round"/><circle cx="100" cy="100" r="24" fill="#2b3550"/><rect x="93" y="8" width="14" height="22" rx="4" fill="#ffd21f"/></g></svg><span id="sWlE">Thẳng</span></div>
+      <button class="ez key brk" data-e="brk" aria-label="Phanh">PHANH</button><button class="ez key go" data-e="go" aria-label="Đi">ĐI<small id="sEzDir">tiến</small></button></div>
   </div>
   <div class="ov" id="sOv"></div>
   </div></div>`;
@@ -263,6 +309,7 @@ export function mount(root, opts = {}) {
   const PROF = !TAP && opts.heavy ? HEAVY[opts.heavy] || null : null;                                // hồ sơ xe theo hạng (cả ô tô con kéo rơ-moóc hạng BE)
   const VP = PROF && !PROF.car ? PROF : null, K = 1;                                                // xe tải, xe khách, đầu kéo: dùng cả ở sa hình và đường trường
   const BL = TAP ? TAP_BAI : ROAD ? ROAD_BAI : PROF ? heavyBai(PROF) : BAI;
+  const GUIDE = !ROAD && !TAP && !PROF;                                                                         // hạng B: có đường mẫu, xe mẫu, luyện từng bài
   const WB = VP ? VP.wb : L, FOH = VP ? VP.foh : OV, HWH = VP ? VP.wid / 2 - 0.12 : HALF, CEN = WB / 2, LIM = PROF ? PROF.limit : LIMIT, STEER = VP ? VP.steer : 0.6;
   const EX = VP ? VP.eye[0] : 1.2, EY = VP ? VP.eye[1] : 1.27, EZ = VP ? VP.eye[2] : -0.37, TR = PROF && PROF.trailer, SEMI = !!(PROF && PROF.semi), CH = TR ? (VP ? 2.1 : 1.6) : VP ? 1.55 : 1;
   const cu = p => p;
@@ -282,6 +329,9 @@ export function mount(root, opts = {}) {
   let mode = TAP || MANUAL_ONLY ? 'manual' : opts.mode || 'auto', running = false, raf = 0, last = 0, viewMode = 0, frame = 0;
   const car = {}, ctl = {}, key = {};
   let st, score, T, stageT, log, dqReason, F, offLine, offT, outT, ovT, prev, toastT = 0, done = false, cmdT = 0, road = null, lesson = 0, tap = null, cluDrag = null, thrDrag = null;
+  /* luyện sa hình hạng B: practice = bài đang luyện (null: thi liên hoàn), demo = xe mẫu đang tự lái, easy = chế độ dễ 4 nút, showPath = vẽ đường mẫu */
+  let practice = null, demo = false, demoAll = false, easy = false, showPath = true, paused = false, speedX = 1, pil = null, pick = 0;
+  const trk = tracker(), ez = { L: false, R: false, go: false, brk: false };
   function reset() {
     Object.assign(car, ROAD ? { x: 1, y: 5.3, th: 0, v: 0, wheel: 0, steer: 0, rpm: 0, engine: false, gear: mode === 'auto' ? 'P' : 'N', pitch: 0 } : { x: Y.START - WB - FOH - 2, y: Y.R1, th: 0, v: 0, wheel: 0, steer: 0, rpm: 800, engine: true, gear: mode === 'auto' ? 'P' : 'N', pitch: 0 });
     Object.assign(ctl, { thr: 0, brk: 0, clu: 0, cluT: 1, thrH: false, brkH: false, cluH: false, hand: true, belt: false, sig: 0, grab: false }); car.shake = 0; car.tax = undefined; trailerSync();
@@ -292,6 +342,12 @@ export function mount(root, opts = {}) {
       Object.assign(car, { x: L0.x, y: 5.3, th: 0, v: L0.v, engine: L0.engine, gear: L0.gear });
       car.rpm = L0.engine ? Math.max(800, Math.abs(L0.v) * (RATIO[L0.gear] || 0)) : 0; ctl.hand = L0.hand; ctl.belt = L0.belt;
       tap = { step: 0, warns: [], fail: '', x0: at(1.3).x, t0: 0, stopD: null, ok: false };
+    }
+    if (GUIDE) {
+      trk.set(practice ? firstLeg(practice) : 0);
+      if (practice) { const P0 = startPose(practice); Object.assign(car, { x: P0.x, y: P0.y, th: P0.th, engine: true, rpm: 800, gear: mode === 'auto' ? (easy ? 'D' : 'P') : 'N' }); st = practice; ctl.belt = true; ctl.hand = false; }
+      if (easy) { ctl.belt = true; ctl.hand = false; if (!practice) car.gear = 'D'; }
+      Object.assign(ez, { L: false, R: false, go: false, brk: false });
     }
   }
   const fwd = () => [Math.cos(car.th), Math.sin(car.th)];
@@ -313,7 +369,7 @@ export function mount(root, opts = {}) {
   function toast(text, bad) { const el = $('#sToast'); if (!el) return; el.textContent = text; el.className = 'hud-toast on' + (bad ? ' bad' : ''); toastT = 3; }
   function pen(points, text) { score = Math.max(0, score - points); log.push({ bai: BL[st].n, text, points }); toast('Trừ ' + points + ' điểm: ' + text, true); }
   function dq(text) { if (!dqReason) dqReason = text; log.push({ bai: BL[st].n, text: 'Truất quyền: ' + text, points: 0 }); toast('Truất quyền: ' + text, true); }
-  function next() { if (st < BL.length - 1) { st++; while (BL[st].skip && st < BL.length - 1) st++; stageT = 0; F.over2 = 0; if (!ROAD) toast('Bài ' + BL[st].n + '. ' + BL[st].name); } }
+  function next() { if (practice != null && st === practice) { finish(); return; } if (st < BL.length - 1) { st++; while (BL[st].skip && st < BL.length - 1) st++; stageT = 0; F.over2 = 0; if (!ROAD) toast('Bài ' + BL[st].n + '. ' + BL[st].name); } }
   function stall() { car.engine = false; car.rpm = 0; if (TAP) { F.stall = true; return; } pen(5, 'Xe bị chết máy'); }
 
   function stopTrack(k, d) {
@@ -449,8 +505,28 @@ export function mount(root, opts = {}) {
     }
     prev = p; return dist;
   }
-  function step(dt) { physics(dt); return rules(dt); }
-  function finish() { if (done) return; done = true; running = false; ov.scrollTop = 0; showResult(); if (opts.onFinish) opts.onFinish(TAP ? { lesson: lesson + 1, ok: tap.ok, warns: tap.warns.length } : { score, pass: score >= PASS && !dqReason, mode }); }
+  function step(dt) {
+    if (GUIDE) {
+      if (pil) { pil.update(dt); if (pil.P.done && Math.abs(car.v) < 0.02 && !done) finish(); }
+      else if (easy) easyAssist(dt);
+    }
+    physics(dt); return rules(dt);
+  }
+  const papi = { car, ctl, mode: () => mode, gear: g => { car.gear = g; }, light: () => light(), T: () => T, get STEER() { return STEER; } };
+  const shDone = () => { try { return JSON.parse(localStorage.getItem('gplx_sh_v1') || '{}'); } catch (_) { return {}; } };
+  /* chế độ dễ: người học giữ nút trái/phải để đánh lái (thả ra bánh tự trả thẳng), giữ ĐI để xe chạy theo tốc độ của đường mẫu, thả ĐI hoặc giữ PHANH để dừng; app tự vào số tiến/lùi theo đường mẫu */
+  function easyAssist(dt) {
+    ctl.grab = ez.L || ez.R;
+    if (ez.L && !ez.R) car.wheel -= 270 * dt; else if (ez.R && !ez.L) car.wheel += 270 * dt;
+    const L = LEGS[trk.li], v = Math.abs(car.v), want = L.dir < 0 ? 'R' : 'D';
+    if (car.gear !== want) { ctl.thrH = false; ctl.brkH = true; if (v < 0.05) { car.gear = want; toast(want === 'R' ? 'Đã vào số lùi R' : 'Đã vào số tiến D'); } return; }
+    if (ez.brk || !ez.go) { ctl.thrH = false; ctl.brkH = true; return; }
+    const tv = L.v > 5 ? L.v : Math.min(L.v, 2.2);
+    ctl.brkH = v > tv + 0.25; ctl.thrH = tv >= 1.2 && v < tv - 0.08; ctl.thrT = Math.max(0.12, Math.min(0.85, 0.12 + (tv - v) * 0.35));
+  }
+  function finish() { if (done) return; done = true; running = false; ov.scrollTop = 0;
+    if (GUIDE && practice != null && !demo) { try { const d = shDone(), n = practice + 1, ok = score >= PASS && !dqReason, o = d[n] || {}; d[n] = { best: Math.max(o.best || 0, dqReason ? 0 : score), pass: !!(o.pass || ok) }; localStorage.setItem('gplx_sh_v1', JSON.stringify(d)); } catch (_) { } }
+    showResult(); if (GUIDE && (demo || practice != null)) return; if (opts.onFinish) opts.onFinish(TAP ? { lesson: lesson + 1, ok: tap.ok, warns: tap.warns.length } : { score, pass: score >= PASS && !dqReason, mode }); }
 
 
   /* ----- tập lái số sàn: kiểm tra từng bước, nhắc lỗi, đánh giá ----- */
@@ -1403,6 +1479,11 @@ export function mount(root, opts = {}) {
   function hud(dist) {
     $('#sScore').textContent = TAP ? Math.min(tap.step + 1, BL[st].steps.length) + '/' + BL[st].steps.length : score; $('#sScoreL').textContent = TAP ? 'bước' : 'điểm'; $('#sTime').textContent = String(Math.floor(T / 60)).padStart(2, '0') + ':' + String(Math.floor(T % 60)).padStart(2, '0');
     $('#sBai').textContent = (TAP ? 'Bài tập ' : ROAD ? 'Tình huống ' : 'Bài ') + BL[st].n + '. ' + BL[st].name; $('#sTip').textContent = TAP ? (BL[st].steps[tap.step] || BL[st].steps[BL[st].steps.length - 1]).t : BL[st].tip; $('#sDist').textContent = dist || (!ROAD && st === 4 ? 'Đèn ' + ({ green: 'xanh', yellow: 'vàng', red: 'đỏ' })[light()] : '');
+    if (GUIDE && (demo || practice != null || easy)) {                                                                // khung hướng dẫn từng bước
+      const c = coach(); $('#sBai').innerHTML = '<em>Bước ' + (c.k + 1) + '/' + c.n + (demo ? ' · Đang xem mẫu' : '') + '</em>' + 'Bài ' + BL[st].n + '. ' + BL[st].name; $('#sTip').textContent = c.text;
+      const di = $('#sDist'); if (demo && pil) { di.textContent = pil.hint(); di.className = 'hint'; } else di.className = '';
+    }
+    { const w = car.wheel, t = Math.abs(w) < 15 ? 'Thẳng' : (w > 0 ? 'Phải ' : 'Trái ') + (Math.abs(w) / 360).toFixed(1).replace('.', ',') + ' vòng'; const a = $('#sWl'), b = $('#sWlE'); if (a) a.textContent = t; if (b) b.textContent = t; const g = $('#sWheelE'); if (g) g.setAttribute('transform', 'rotate(' + w.toFixed(1) + ' 100 100)'); const d = $('#sEzDir'); if (d) d.textContent = car.gear === 'R' ? 'lùi' : 'tiến'; }
     if (cmdT > 0) { cmdT -= 1 / 30; if (cmdT <= 0) $('#sCmd').className = 'cmd'; }
     $('#sSpd').textContent = Math.round(kmh()); $('#sGear').textContent = car.gear; $('#sRpmN').textContent = Math.round(car.rpm / 10) * 10 + ' v/ph';
     const r = $('#sRpm'); r.style.width = Math.min(100, car.rpm / 50) + '%'; r.className = car.rpm > 4000 ? 'hot' : '';
@@ -1419,7 +1500,8 @@ export function mount(root, opts = {}) {
   function loop(t) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; let dist = '';
-    if (running) { const n = Math.max(1, Math.round(dt / 0.0167)); for (let i = 0; i < n && running; i++) dist = step(dt / n); }
+    if (running && !paused) { const n = Math.max(1, Math.round(dt / 0.0167)) * speedX; for (let i = 0; i < n && running; i++) dist = step(dt / n * speedX); }
+    if (GUIDE && running) guideFrame();
     draw(); if (++frame % 2 === 0) { hud(dist); drawMap(); }
   }
 
@@ -1439,6 +1521,7 @@ export function mount(root, opts = {}) {
     else if (t === 'eng') { if (car.engine) return; if (mode === 'manual' && car.gear !== 'N' && ctl.clu < 0.7) { toast('Về số N hoặc đạp côn rồi mới đề máy'); return; } car.engine = true; car.rpm = 800; toast('Đã nổ máy'); }
   }
   function buildControls() {
+    $('.sim').classList.toggle('easy', GUIDE && easy); $('#sEasy').hidden = !(GUIDE && easy);
     const p = $('#sPedals');
     if (mode === 'auto') { p.className = 'pd-row auto'; p.innerHTML = '<button class="pd brk" data-p="brk" aria-label="Phanh"><span>Phanh</span></button><button class="pd gas" data-p="thr" aria-label="Ga"><span>Ga</span></button>'; }
     else { p.className = 'pd-row manual'; p.innerHTML = '<button class="pd" data-p="clu" aria-label="Côn, giữ để đạp, vuốt lên để nhả từ từ"><div class="cg"><i></i><b id="sCg"></b></div><span>Côn</span></button><button class="pd brk" data-p="brk" aria-label="Phanh"><span>Phanh</span></button><button class="pd gas" data-p="thr" aria-label="Ga"><span>Ga</span></button>'; }
@@ -1508,7 +1591,7 @@ export function mount(root, opts = {}) {
     function sync() { if (shown === car.gear) return; shown = car.gear; knob.textContent = car.gear; Object.entries(labels).forEach(([g, o]) => o.classList.toggle('on', g === car.gear)); }
     const rel = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     el.addEventListener('pointerdown', e => {
-      measure(); const p = rel(e), onKnob = Math.hypot(p.x - pos.x, p.y - pos.y) < 30;
+      if (demo) return; measure(); const p = rel(e), onKnob = Math.hypot(p.x - pos.x, p.y - pos.y) < 30;
       drag = { ox: pos.x - p.x, oy: pos.y - p.y, sx: p.x, sy: p.y, onKnob, moved: 0 }; el.classList.add('drag'); el.classList.remove('anim');
       try { el.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); e.stopPropagation();
     });
@@ -1523,26 +1606,29 @@ export function mount(root, opts = {}) {
   })();
   const onShiftResize = () => shifter.relayout(); window.addEventListener('resize', onShiftResize);
 
-  const pressed = new Set(); const release = () => { pressed.forEach(b => b.classList.remove('press')); pressed.clear(); };
+  const pressed = new Set(); const release = () => { pressed.forEach(b => { b.classList.remove('press'); if (b.dataset.e) ez[b.dataset.e] = false; }); pressed.clear(); };
   const onDown = e => {
     const b = e.target.closest && e.target.closest('button'); if (!b || !root.contains(b)) return;
+    if (b.dataset.d) { demoAct(b.dataset.d); return; }
+    if (demo && (b.dataset.p || b.dataset.g || b.dataset.e || (b.dataset.t && b.dataset.t !== 'view' && b.dataset.t !== 'exit'))) return;
+    if (b.dataset.e) { ez[b.dataset.e] = true; b.classList.add('press'); pressed.add(b); try { b.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); return; }
     if (b.classList.contains('key')) { b.classList.add('press'); pressed.add(b); }
     try { navigator.vibrate && navigator.vibrate(b.dataset.p ? 14 : 8); } catch (_) { }
     if (b.dataset.p) { ctl[b.dataset.p + 'H'] = true; if (b.dataset.p === 'clu') { ctl.cluT = 1; cluDrag = { y0: e.clientY, h: b.getBoundingClientRect().height || 86 }; } if (b.dataset.p === 'thr') { thrDrag = b.getBoundingClientRect(); ctl.thrT = gasAt(e.clientY); } try { b.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); }
     else if (b.dataset.g) setGear(b.dataset.g); else if (b.dataset.t) toggle(b.dataset.t); else if (b.dataset.o) overlayAct(b.dataset.o, b.dataset.v);
   };
-  const onUp = e => { release(); const b = e.target.closest && e.target.closest('button'); if (b && b.dataset.p) { ctl[b.dataset.p + 'H'] = false; if (b.dataset.p === 'clu') cluDrag = null; if (b.dataset.p === 'thr') { thrDrag = null; ctl.thrT = null; } } };
+  const onUp = e => { release(); const b = e.target.closest && e.target.closest('button'); if (b && b.dataset.e) ez[b.dataset.e] = false; if (b && b.dataset.p) { ctl[b.dataset.p + 'H'] = false; if (b.dataset.p === 'clu') cluDrag = null; if (b.dataset.p === 'thr') { thrDrag = null; ctl.thrT = null; } } };
   const gasAt = y => { const r = thrDrag; if (!r || !r.height) return 1; return Math.max(0.12, Math.min(1, 0.12 + 0.88 * (y - r.top) / r.height * 1.15)); };
   const onCluMove = e => { if (thrDrag && ctl.thrH) ctl.thrT = gasAt(e.clientY); if (!cluDrag || !ctl.cluH) return; ctl.cluT = Math.max(0, Math.min(1, 1 - (cluDrag.y0 - e.clientY) / (cluDrag.h * 1.1))); };
   root.addEventListener('pointermove', onCluMove);
   root.addEventListener('pointerdown', onDown); root.addEventListener('pointerup', onUp); root.addEventListener('pointercancel', onUp); window.addEventListener('pointerup', release); window.addEventListener('blur', release);
   const wheelEl = $('#sWheel'); let wAng = 0;
   const ang = e => { const r = wheelEl.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
-  wheelEl.addEventListener('pointerdown', e => { ctl.grab = true; wAng = ang(e); try { wheelEl.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); });
+  wheelEl.addEventListener('pointerdown', e => { if (demo) return; ctl.grab = true; wAng = ang(e); try { wheelEl.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); });
   wheelEl.addEventListener('pointermove', e => { if (!ctl.grab) return; const a = ang(e); let d = a - wAng; if (d > 180) d -= 360; if (d < -180) d += 360; wAng = a; car.wheel = Math.max(-450, Math.min(450, car.wheel + d)); });
   const wUp = () => { ctl.grab = false; }; wheelEl.addEventListener('pointerup', wUp); wheelEl.addEventListener('pointercancel', wUp);
   const onKey = e => {
-    const down = e.type === 'keydown', k = e.key.length === 1 ? e.key.toLowerCase() : e.key; key[k] = down;
+    const down = e.type === 'keydown', k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (demo) { key[k] = false; return; } key[k] = down;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
     if (!down || e.repeat) return;
     if (k === 'q') toggle('sigL'); else if (k === 'e') toggle('sigR'); else if (k === 'b') toggle('belt'); else if (k === 'h') toggle('hand'); else if (k === 'v') toggle('view'); else if (k === 'Enter') toggle('eng'); else if (k === 'k') toggle('horn');
@@ -1577,6 +1663,7 @@ export function mount(root, opts = {}) {
   }
   function showSetup() {
     if (TAP) { showTapList(); return; }
+    if (GUIDE) { guideSetup(); return; }
     ov.hidden = false; ov.style.justifyContent = '';
     ov.innerHTML = (ROAD ? `<h2>Thi đường trường mô phỏng</h2><p>Lái xe trên đường phố 4 làn, xử lý 11 tình huống liên tiếp theo hiệu lệnh của sát hạch viên. Xuất phát 100 điểm, đạt từ 80 điểm. Vi phạm quy tắc giao thông trừ 10 điểm. Gây va chạm, lên vỉa hè hoặc không làm theo hiệu lệnh của sát hạch viên thì bị truất quyền.${PROF ? ' Xe thi hạng ' + (opts.label || '') + ': ' + PROF.name.replace(/ \(.*\)$/, '').toLowerCase() + ', dài ' + String(PROF.total || PROF.len).replace('.', ',') + ' m' + (TR ? ' kể cả rơ-moóc' : '') + '. Giữ xe giữa làn, chú ý khoảng cách vì xe dài và phanh chậm hơn xe con.' + (TR ? ' Khi rẽ, rơ-moóc đi vào phía trong vệt bánh xe kéo nên phải ôm cua rộng.' : '') : ''}</p><button class="ghost" data-o="qa">Hỏi đáp đường trường và lỗi hay gặp</button>` : `<h2>Thi sa hình mô phỏng</h2><p>${PROF ? PROF.name + ': dài ' + String(PROF.total || PROF.len).replace('.', ',') + ' m' + (TR ? ' kể cả rơ-moóc' : '') + ', rộng ' + String(TR ? Math.max(PROF.wid, TR.wid || 0) : PROF.wid).replace('.', ',') + ' m. Lái xe qua ' + BL.filter(b => !b.skip).length + ' bài liên hoàn trong 18 phút, tốc độ trong hình không quá ' + LIM + ' km/h. ' + (TR ? 'Rơ-moóc đi vào phía trong vệt bánh xe kéo khi rẽ nên phải ôm cua rộng; khi lùi, đánh lái ngược chiều muốn rơ-moóc đi và chỉnh từng chút một.' : 'Xe dài nên vào cua phải đi rộng, chú ý đuôi xe quét vào trong khi rẽ.') : 'Lái xe qua 11 bài liên hoàn trong 18 phút.'} Xuất phát 100 điểm, đạt từ 80 điểm.</p>`) + `
       ${VP && VP.kind === 'bus' && opts.onSwitch ? `<div class="seg-v">${['D', 'D2'].map(id => `<button class="opt${VP.id === id ? ' on' : ''}" data-o="veh" data-v="${id}"><b>${HEAVY[id].name}</b><span>Dài ${String(HEAVY[id].len).replace('.', ',')} m, tối đa ${HEAVY[id].limit} km/h trong hình</span></button>`).join('')}</div>` : ''}
@@ -1596,6 +1683,7 @@ export function mount(root, opts = {}) {
   }
   function showResult() {
     if (TAP) { tapResult(); return; }
+    if (GUIDE && (demo || practice != null)) { guideResult(); return; }
     const pass = score >= PASS && !dqReason;
     ov.hidden = false; ov.style.justifyContent = '';
     ov.innerHTML = `<h2>Kết quả ${ROAD ? 'đường trường' : 'sa hình'}</h2><div class="big ${pass ? 'pass' : 'fail'}">${score}<span style="font-size:18px"> / 100</span></div>
@@ -1605,6 +1693,7 @@ export function mount(root, opts = {}) {
   }
   function overlayAct(o, v) {
     ov.scrollTop = 0;
+    if (GUIDE && guideAct(o, v)) return;
     if (o === 'lesson') { startLesson(+v); return; }
     if (o === 'list') { showTapList(); return; }
     if (o === 'mode') { if (!MANUAL_ONLY) mode = v; showSetup(); }
@@ -1614,6 +1703,197 @@ export function mount(root, opts = {}) {
     else if (o === 'start' || o === 'again') { if (o === 'again') { showSetup(); return; } reset(); buildControls(); ov.hidden = true; ov.innerHTML = ''; running = true; if (ROAD) command('Thắt dây an toàn, nổ máy, bật xi nhan trái rồi xuất phát'); else toast('Bài 1. Xuất phát'); }
     else if (o === 'exit') exit();
   }
+  /* ----- luyện sa hình hạng B: đường mẫu trên sân, vệt bánh dự đoán, xe mẫu, màn hướng dẫn ----- */
+  let gMesh = null, gFor = -1;
+  function legBox(ls, m) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ls.forEach(l => l.pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); })); return { x0: x0 - m, y0: y0 - m, x1: x1 + m, y1: y1 + m }; }
+  /* vẽ các chặng lên canvas 2D: px = (x − ox) × sc. Xanh lá: xe tiến. Vàng nét đứt: xe lùi. Khung trắng nét đứt: chỗ xe đỗ sau khi lùi. */
+  function drawLegs(g, ls, sc, ox, oy, thick) {
+    const P = (x, y) => [(x - ox) * sc, (y - oy) * sc];
+    const line = l => { g.beginPath(); l.pts.forEach(([x, y], i) => { const [u, v] = P(x, y); i ? g.lineTo(u, v) : g.moveTo(u, v); }); };
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    ls.forEach(l => { if (l.pts.length < 2) return; g.setLineDash([]); g.strokeStyle = 'rgba(11,18,32,.5)'; g.lineWidth = (thick + 0.18) * sc; line(l); g.stroke(); });
+    ls.slice().sort((p, q) => p.dir - q.dir).reverse().forEach(l => {                                                 // đường lùi vẽ sau cùng để nổi lên trên đường tiến trùng chỗ
+      if (l.pts.length < 2) return;
+      g.strokeStyle = l.dir < 0 ? '#ffd21f' : '#39e27a'; g.lineWidth = thick * sc; g.setLineDash(l.dir < 0 ? [0.9 * sc, 0.55 * sc] : []); line(l); g.stroke(); g.setLineDash([]);
+      g.fillStyle = l.dir < 0 ? '#ffd21f' : '#39e27a';
+      for (let s = 1.6; s < l.len - 0.5; s += 3.2) {                                                               // mũi tên theo chiều xe chạy
+        let j = 1; while (j < l.pts.length - 1 && l.cum[j] < s) j++;
+        const a = l.pts[j - 1], b = l.pts[j], [u, v] = P(b[0], b[1]), an = Math.atan2(b[1] - a[1], b[0] - a[0]), r = Math.max(4, thick * 1.7 * sc);
+        g.save(); g.translate(u, v); g.rotate(an); g.beginPath(); g.moveTo(r, 0); g.lineTo(-r * 0.7, r * 0.75); g.lineTo(-r * 0.7, -r * 0.75); g.closePath(); g.strokeStyle = 'rgba(11,18,32,.6)'; g.lineWidth = Math.max(1, 0.06 * sc); g.stroke(); g.fill(); g.restore();
+      }
+      if (l.dir < 0 && l.stop) {                                                                                  // tư thế xe khi đã đỗ xong
+        const n = l.pts.length, e = l.pts[n - 1], b = l.pts[n - 3], hd = Math.atan2(b[1] - e[1], b[0] - e[0]), c = Math.cos(hd), s2 = Math.sin(hd);
+        const cor = [[-0.9, -0.875], [WB + FOH, -0.875], [WB + FOH, 0.875], [-0.9, 0.875]].map(([d, w]) => P(e[0] + c * d - s2 * w, e[1] + s2 * d + c * w));
+        g.setLineDash([0.5 * sc, 0.35 * sc]); g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1.5, 0.12 * sc); g.beginPath(); cor.forEach(([u, v], i) => i ? g.lineTo(u, v) : g.moveTo(u, v)); g.closePath(); g.stroke(); g.setLineDash([]);
+      }
+    });
+  }
+  function buildGuideLayer(stI) {
+    gFor = stI;
+    if (gMesh) { scene.remove(gMesh); gMesh.geometry.dispose(); gMesh.material.map.dispose(); gMesh.material.dispose(); gMesh = null; }
+    const ls = legsOf(stI); if (!ls.length) return;
+    const b = legBox(ls, 2), bw = b.x1 - b.x0, bh = b.y1 - b.y0, sc = Math.min(14, 2048 / bw, 2048 / bh);
+    const c = document.createElement('canvas'); c.width = Math.ceil(bw * sc); c.height = Math.ceil(bh * sc);
+    drawLegs(c.getContext('2d'), ls, sc, b.x0, b.y0, 0.32);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    gMesh = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+    gMesh.rotation.x = -Math.PI / 2; gMesh.position.set((b.x0 + b.x1) / 2, 0.025, (b.y0 + b.y1) / 2); gMesh.renderOrder = 2; scene.add(gMesh);
+  }
+  /* vệt bánh dự đoán: 6 m quãng đường bánh trước (khi tiến) hoặc bánh sau (khi lùi) sẽ lăn qua với góc lái hiện tại */
+  const NTK = 25, tkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+  const tkMesh = [0, 1].map(() => { const g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NTK * 6), 3)); for (let i = 0; i < NTK - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); const m = new THREE.Mesh(g, tkMat); m.frustumCulled = false; m.renderOrder = 3; m.visible = false; scene.add(m); return m; });
+  function updTracks(vis) {
+    tkMesh.forEach(m => { m.visible = vis; }); if (!vis) return;
+    const back = car.gear === 'R', ds = back ? -0.25 : 0.25, k = Math.tan(car.steer) / WB, lon = back ? 0 : WB;
+    [-HWH, HWH].forEach((w, side) => {
+      const a = tkMesh[side].geometry.attributes.position; let x = car.x, y = car.y, th = car.th;
+      for (let i = 0; i < NTK; i++) {
+        const c = Math.cos(th), s = Math.sin(th), px = x + c * lon - s * w, py = y + s * lon + c * w;
+        a.setXYZ(i * 2, px - s * 0.05, 0.035, py + c * 0.05); a.setXYZ(i * 2 + 1, px + s * 0.05, 0.035, py - c * 0.05);
+        x += c * ds; y += s * ds; th += ds * k;
+      }
+      a.needsUpdate = true;
+    });
+  }
+  function guideFrame() {
+    if (demo && pil) trk.set(pil.P.li, pil.P.idx);
+    else {
+      trk.update(car.x, car.y, easy ? 0 : car.gear === 'R' ? -1 : 1);
+      const L = LEGS[trk.li], N = LEGS[trk.li + 1];                                                                // tới cuối chặng, xe đứng yên mà chặng sau đổi chiều: chuyển sang chặng sau
+      if (N && N.dir !== L.dir && trk.idx >= L.pts.length - 7 && Math.abs(car.v) < 0.05 && (easy || (N.dir < 0) === (car.gear === 'R'))) trk.set(trk.li + 1, 0);
+    }
+    if (gFor !== st) buildGuideLayer(st);
+    const learn = demo || practice != null || easy;
+    if (gMesh) gMesh.visible = learn && (showPath || demo);
+    updTracks(learn && (showPath || demo));
+  }
+  function coach() {
+    const n = LESSON[st].steps.length, L = demo && pil ? pil.leg : LEGS[trk.li], md = easy ? 'auto' : mode;
+    if (!L || L.bai < st) return { k: 0, n, text: stepText(st, 0, md) };
+    if (L.bai > st) return { k: n - 1, n, text: stepText(st, n - 1, md) };
+    let k = L.step;
+    const idx = demo && pil ? pil.P.idx : trk.idx, still = Math.abs(car.v) < 0.05;
+    if (L.dir < 0 && L.stop && still && idx >= L.pts.length - 3) k = L.step + 1;                                  // đã lùi xong: bước "dừng hẳn"
+    return { k, n, text: stepText(st, k, md) };
+  }
+  function refreshBar() {
+    const b = $('#sDemo'); b.hidden = !demo;
+    b.querySelector('[data-d=pause]').textContent = paused ? 'Tiếp tục' : 'Tạm dừng';
+    b.querySelector('[data-d=speed]').textContent = speedX + '×';
+  }
+  function stopDemo() { demo = false; pil = null; paused = false; speedX = 1; Object.assign(ctl, { grab: false, thrH: false, brkH: false, cluH: false }); refreshBar(); }
+  function demoAct(d) {
+    if (!demo) return;
+    if (d === 'pause') paused = !paused;
+    else if (d === 'speed') speedX = speedX === 1 ? 2 : 1;
+    else if (d === 'take') { stopDemo(); toast(easy ? 'Bạn tự lái tiếp: giữ ĐI để chạy' : 'Bạn tự lái tiếp từ đây'); return; }
+    else if (d === 'stop') { const p0 = practice; stopDemo(); running = false; if (p0 != null) showLesson(p0); else guideSetup(); return; }
+    refreshBar();
+  }
+  function startGuide(o) {
+    practice = o.bai == null ? null : o.bai; demo = !!o.demo; demoAll = demo && practice == null;
+    if (easy) mode = 'auto';
+    reset(); buildControls(); ov.hidden = true; ov.innerHTML = ''; running = true; paused = false; speedX = 1; done = false;
+    viewMode = demo || practice != null || easy ? 1 : 0; look.ty = look.tp = look.yaw = look.pitch = 0; look.touched = false;
+    pil = demo ? pilot(papi, practice == null ? 0 : firstLeg(practice)) : null; if (!demo) ctl.grab = false;
+    gFor = -1; refreshBar();
+    const nm = practice == null ? '' : 'Bài ' + BL[practice].n + '. ' + BL[practice].name;
+    toast(demo ? 'Xem mẫu: ' + (nm || 'cả 11 bài') : easy ? 'Giữ ĐI để chạy, thả ra hoặc giữ PHANH để dừng' : nm || 'Bài 1. Xuất phát');
+    return true;
+  }
+  const HELP_REAL = 'Kéo vô lăng để đánh lái, giữ nút Ga hoặc Phanh để đạp. Chạm phần trên nút Ga là đệm ga nhẹ, phần dưới là ga mạnh. Số sàn: giữ nút Côn là đạp hết côn, vẫn giữ và vuốt lên để nhả côn từ từ. Vuốt ngang trên màn hình để nhìn gương; nút Đổi góc nhìn chuyển giữa buồng lái, sau xe và trên cao. Trên máy tính: phím mũi tên để lái, ga, phanh.';
+  function guideSetup() {
+    running = false; ov.hidden = false; ov.style.justifyContent = 'flex-start';
+    const d = shDone(), nOk = Object.values(d).filter(x => x && x.pass).length;
+    ov.innerHTML = `<h2>Thi sa hình mô phỏng</h2><p>Hạng B: 11 bài liên hoàn trong 18 phút, xuất phát 100 điểm, đạt từ 80 điểm. Bài nào cũng có xe mẫu lái trước cho bạn xem rồi làm theo.</p>
+      <div class="seg-v"><button class="opt${easy ? ' on' : ''}" data-o="drv" data-v="easy"><b>Chế độ dễ</b><span>4 nút: trái, phải, đi, phanh. App tự vào số tiến, lùi; có đường mẫu vẽ trên sân.</span></button>
+      <button class="opt${easy ? '' : ' on'}" data-o="drv" data-v="real"><b>Lái như thi thật</b><span>Vô lăng, cần số, ga, phanh, xi nhan, dây an toàn, phanh tay.</span></button></div>
+      ${easy ? '' : `<div class="row2"><button class="opt sm${mode === 'auto' ? ' on' : ''}" data-o="mode" data-v="auto"><b>Số tự động</b></button><button class="opt sm${mode === 'manual' ? ' on' : ''}" data-o="mode" data-v="manual"><b>Số sàn</b></button></div>`}
+      <button class="go" data-o="list">Luyện từng bài${nOk ? ' · đã đạt ' + nOk + '/11' : ''}</button>
+      <button class="go2" data-o="start">Thi liên hoàn 11 bài</button>
+      <button class="ghost" data-o="demofull">Xem xe mẫu chạy cả 11 bài</button>
+      ${easy ? '' : '<p>' + HELP_REAL + '</p>'}
+      <button class="ghost" data-o="exit">Thoát</button>`;
+  }
+  function guideList() {
+    running = false; ov.hidden = false; ov.style.justifyContent = 'flex-start'; const d = shDone();
+    ov.innerHTML = `<h2>Luyện từng bài</h2><p>Chọn một bài để xem mục tiêu, cách làm và xe mẫu, rồi tự lái. Mỗi bài chấm riêng, đạt từ 80 điểm.</p>`
+      + BL.map((b, i) => { const r = d[i + 1]; return `<button class="opt sm${r && r.pass ? ' done' : ''}" data-o="bai" data-v="${i}"><b>Bài ${b.n}. ${b.name}${r ? '<em>' + (r.pass ? 'Đạt' : 'Chưa đạt') + ' · cao nhất ' + r.best + '</em>' : ''}</b></button>`; }).join('')
+      + `<button class="ghost" data-o="setup">Quay lại</button>`;
+  }
+  function showLesson(i) {
+    pick = i = Math.max(0, Math.min(BL.length - 1, i)); running = false; ov.hidden = false; ov.style.justifyContent = 'flex-start';
+    const L0 = LESSON[i], md = easy ? 'auto' : mode;
+    ov.innerHTML = `<div class="ls-head"><span>Bài ${i + 1}/11 · ${easy ? 'chế độ dễ' : mode === 'manual' ? 'số sàn' : 'số tự động'}</span></div><h2>${BL[i].name}</h2>
+      <canvas class="ls-map" id="sLsMap"></canvas>
+      <div class="blk"><h3>Mục tiêu</h3><p>${L0.goal}</p></div>
+      <div class="blk"><h3>Cách làm</h3><ol>${L0.steps.map((_, k) => '<li>' + stepText(i, k, md) + '</li>').join('')}</ol></div>
+      <div class="blk"><h3>Lỗi bị trừ điểm</h3><ul>${L0.pen.map(([t, p]) => `<li><span>${t}</span><b>−${p}</b></li>`).join('')}</ul><p style="font-size:12.5px;margin-top:8px;color:#8fa0c4">Lỗi chung ở mọi bài: ${COMMON.pen.map(([t, p]) => t.charAt(0).toLowerCase() + t.slice(1) + ' (−' + p + ')').join('; ')}.</p></div>
+      <div class="blk"><h3>Trượt ngay</h3><p>${L0.dq.concat(COMMON.dq).join('; ')}.</p></div>
+      <p>Đường xanh là chỗ xe tiến, đường vàng nét đứt là chỗ xe lùi, khung trắng nét đứt là chỗ xe đỗ.</p>
+      <button class="go" data-o="demo">Xem mẫu</button>
+      <button class="go2" data-o="self">Tự lái${easy ? ' (chế độ dễ)' : ''}</button>
+      <button class="opt sm${showPath ? ' on' : ''}" data-o="path"><b>Đường mẫu trên sân khi tự lái: ${showPath ? 'bật' : 'tắt'}</b></button>
+      <div class="row2">${i > 0 ? `<button class="ghost" data-o="bai" data-v="${i - 1}">‹ Bài ${i}</button>` : '<span></span>'}${i < BL.length - 1 ? `<button class="ghost" data-o="bai" data-v="${i + 1}">Bài ${i + 2} ›</button>` : ''}</div>
+      <button class="ghost" data-o="list">Chọn bài khác</button>`;
+    drawLessonMap(i);
+  }
+  function drawLessonMap(i) {
+    const c = $('#sLsMap'); if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), Wc = c.clientWidth || 340, ls = legsOf(i);
+    const trim = (l, from, to) => Object.assign({}, l, { pts: l.pts.filter((_, j) => l.cum[j] >= from && l.cum[j] <= to) });
+    let fl = ls.filter(l => l.pts.length > 1).map((l, k, A) => k === A.length - 1 && A.length > 1 ? trim(l, 0, 14) : k === 0 && A.length > 1 ? trim(l, l.len - 14, l.len) : l);
+    const rv = fl.findIndex(l => l.dir < 0);                                                                           // bài ghép xe: phóng to quanh chỗ lùi
+    if (rv > 0) { const last = fl.map(l => l.dir).lastIndexOf(-1); fl = [trim(fl[rv - 1], fl[rv - 1].len - 7, fl[rv - 1].len)].concat(fl.slice(rv, last + 1), fl[last + 1] ? [trim(fl[last + 1], 0, 6)] : []); }
+    const b = legBox(fl.length ? fl : ls, 5);
+    let bw = b.x1 - b.x0, bh = b.y1 - b.y0; const Hc = Math.max(150, Math.min(260, Wc * bh / bw)), asp = Wc / Hc;
+    if (bw / bh < asp) { const nw = bh * asp; b.x0 -= (nw - bw) / 2; bw = nw; } else { const nh = bw / asp; b.y0 -= (nh - bh) / 2; bh = nh; }
+    c.style.height = Hc + 'px'; c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr);
+    const g = c.getContext('2d'), sc = c.width / bw;
+    g.fillStyle = '#5d9c4e'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(tex, b.x0 * YPPM, b.y0 * YPPM, bw * YPPM, bh * YPPM, 0, 0, c.width, c.height);
+    const f0 = fl[0] && fl[0].pts.length > 1 ? fl[0] : null, P0 = f0 ? { x: f0.pts[0][0], y: f0.pts[0][1], th: Math.atan2(f0.pts[1][1] - f0.pts[0][1], f0.pts[1][0] - f0.pts[0][0]) } : startPose(i), cs = Math.cos(P0.th), sn = Math.sin(P0.th);   // xe ở đầu đoạn đường mẫu trên sơ đồ
+    const cor = [[-0.9, -0.875], [WB + FOH, -0.875], [WB + FOH, 0.875], [-0.9, 0.875]].map(([d, w]) => [(P0.x + cs * d - sn * w - b.x0) * sc, (P0.y + sn * d + cs * w - b.y0) * sc]);
+    g.globalAlpha = 0.8; g.fillStyle = '#2563eb'; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5 * dpr; g.beginPath(); cor.forEach(([u, v], k) => k ? g.lineTo(u, v) : g.moveTo(u, v)); g.closePath(); g.fill(); g.stroke(); g.globalAlpha = 1;
+    drawLegs(g, ls, sc, b.x0, b.y0, Math.max(0.28, 3.2 * dpr / sc));                                              // đường mẫu vẽ đè lên xe
+  }
+  function guideResult() {
+    ov.hidden = false; ov.style.justifyContent = 'flex-start';
+    const pass = score >= PASS && !dqReason, n = practice, tm = Math.floor(T / 60) + ' phút ' + Math.floor(T % 60) + ' giây';
+    const logs = log.length ? '<ul>' + log.map(l => `<li><span>${n == null ? 'Bài ' + l.bai + ': ' : ''}${l.text}</span>${l.points ? '<b>−' + l.points + '</b>' : ''}</li>`).join('') + '</ul>' : '<p>Không bị trừ điểm nào.</p>';
+    if (demo) {
+      ov.innerHTML = `<h2>${n != null ? 'Đã xem mẫu bài ' + (n + 1) : 'Đã xem mẫu cả 11 bài'}</h2>
+        <p>${n != null ? 'Bài ' + BL[n].n + '. ' + BL[n].name + '. ' : ''}Xe mẫu ${dqReason ? 'bị truất quyền: ' + dqReason : 'được ' + score + '/100 điểm'}, mất ${tm}.</p>${log.length ? logs : ''}
+        <button class="go" data-o="self2">Tự lái ${n != null ? 'bài này' : 'cả 11 bài'}</button><button class="ghost" data-o="redemo">Xem lại</button>
+        <button class="ghost" data-o="list">Chọn bài khác</button><button class="ghost" data-o="exit">Thoát</button>`;
+      return;
+    }
+    ov.innerHTML = `<h2>Bài ${BL[n].n}. ${BL[n].name}</h2><div class="big ${pass ? 'pass' : 'fail'}">${score}<span style="font-size:18px"> / 100</span></div>
+      <p><b class="${pass ? 'pass' : 'fail'}" style="font-size:20px">${pass ? 'Đạt' : 'Không đạt'}</b>${dqReason ? '<br>Bị truất quyền: ' + dqReason + '.' : pass ? '' : '<br>Cần đạt từ ' + PASS + ' điểm.'}<br>Thời gian: ${tm}.</p>${logs}
+      ${pass && n < BL.length - 1 ? '<button class="go" data-o="nextbai">Sang bài ' + (n + 2) + '</button>' : ''}
+      <button class="${pass && n < BL.length - 1 ? 'go2' : 'go'}" data-o="again">Lái lại</button><button class="ghost" data-o="redemo">Xem mẫu</button>
+      <button class="ghost" data-o="list">Chọn bài khác</button><button class="ghost" data-o="exit">Thoát</button>`;
+  }
+  function guideAct(o, v) {
+    switch (o) {
+      case 'drv': easy = v === 'easy'; if (easy) mode = 'auto'; guideSetup(); return true;
+      case 'mode': mode = v; guideSetup(); return true;
+      case 'setup': guideSetup(); return true;
+      case 'list': guideList(); return true;
+      case 'bai': showLesson(+v); return true;
+      case 'path': showPath = !showPath; showLesson(pick); return true;
+      case 'demo': return startGuide({ bai: pick, demo: true });
+      case 'self': return startGuide({ bai: pick, demo: false });
+      case 'start': return startGuide({ bai: null, demo: false });
+      case 'demofull': return startGuide({ bai: null, demo: true });
+      case 'self2': return startGuide({ bai: practice, demo: false });
+      case 'redemo': return startGuide({ bai: practice, demo: true });
+      case 'again': if (practice != null) return startGuide({ bai: practice, demo: false }); guideSetup(); return true;
+      case 'nextbai': showLesson(practice + 1); return true;
+    }
+    return false;
+  }
+
   function exit() { unmount(); if (opts.onExit) opts.onExit(); }
   function unmount() {
     cancelAnimationFrame(raf); running = false;
@@ -1625,6 +1905,7 @@ export function mount(root, opts = {}) {
   reset(); buildControls(); resize(); showSetup(); raf = requestAnimationFrame(loop);
   /* Cổng kiểm thử: chạy mô phỏng không cần vẽ hình */
   window.__sim = { tex, K, WB, VP, PROF, TR, CEN, FOH, HWH, LANE, SLOT7, get dbg() { return { THREE, scene, carG, cockpit, cabFrame, extIn, extOut, cam, mirrors, hv, hcab, extMirs }; }, root, car, ctl, BAI: BL, get road() { return road; }, get F() { return F; }, pts, drivable, light, look, mirrors, get extCar() { return extCar; }, setView(v) { viewMode = v; }, get st() { return st; }, get score() { return score; }, get T() { return T; }, set T(v) { T = v; }, get log() { return log; }, get dq() { return dqReason; }, get done() { return done; }, get mode() { return mode; },
-    begin(m) { mode = MANUAL_ONLY ? 'manual' : m; reset(); buildControls(); ov.hidden = true; running = false; }, run(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n && !done; i++) step(1 / 60); }, setGear(g) { car.gear = g; }, setStage(n) { st = n; stageT = 0; prev = null; }, lesson(i) { lesson = i; reset(); buildControls(); ov.hidden = true; running = false; }, get tap() { return tap; }, hillH };
+    begin(m) { mode = MANUAL_ONLY ? 'manual' : m; reset(); buildControls(); ov.hidden = true; running = false; },
+    guide: { start(o) { return startGuide(o); }, get pil() { return pil; }, get trk() { return trk; }, act: (o, v) => overlayAct(o, v), get state() { return { practice, demo, easy, showPath, paused, speedX, st, done, score, dq: dqReason }; }, ez, set paused(v) { paused = v; }, set easy(v) { easy = v; } }, run(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n && !done; i++) step(1 / 60); }, setGear(g) { car.gear = g; }, setStage(n) { st = n; stageT = 0; prev = null; }, lesson(i) { lesson = i; reset(); buildControls(); ov.hidden = true; running = false; }, get tap() { return tap; }, hillH };
   return unmount;
 }
