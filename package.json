@@ -1,12 +1,13 @@
 {
   "name": "on-thi-gplx",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "private": true,
   "description": "Ôn thi GPLX: bản đóng gói cho CH Play và App Store (Capacitor)",
   "scripts": {
     "sync": "cap sync"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "8.6.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/app-launcher": "^8.0.1",

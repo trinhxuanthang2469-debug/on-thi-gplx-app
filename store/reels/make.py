@@ -69,14 +69,14 @@ def capture(name, bai, manual, from_leg, spf, raw):
 def compose(name, head, raw, out_dir):
     caps = json.load(open(f'{raw}/caps.json'))
     shutil.rmtree(out_dir, ignore_errors=True); os.makedirs(out_dir)
-    fh, fs, fb, fm = font(F7, 76), font(F5, 44), font(F7, 40), font(F5, 34)
+    fh, fs, fb, fm = font(F7, 68), font(F5, 44), font(F7, 40), font(F5, 34)
     base = Image.new('RGB', (W, H), YEL); d = ImageDraw.Draw(base)
-    y = 230
-    for ln in wrap(d, head, fh, 960):
-        d.text((W / 2, y), ln, font=fh, fill=NAVY, anchor='mt'); y += 104
+    y = 330
+    for ln in wrap(d, head, fh, 980):
+        d.text((W / 2, y), ln, font=fh, fill=NAVY, anchor='mt'); y += 94
     vy = y + 50; vw = W; vh = round(vw * 780 / 1688); vx = 0
     cy = vy + vh + 44
-    d.text((W / 2, H - 330), 'Xe mẫu trong app Ôn thi GPLX: 600 câu, sa hình', font=fm, fill=NAVY, anchor='mt')
+    d.text((W / 2, cy + 400), 'Xe mẫu trong app Ôn thi GPLX: 600 câu, sa hình', font=fm, fill=NAVY, anchor='mt')
     vm = Image.new('L', (vw, vh), 255)
     last = None
     for i, c in enumerate(caps):
@@ -122,10 +122,10 @@ def encode(name, frames, dur):
 
 
 if __name__ == '__main__':
-    want = sys.argv[1:]
+    want = [a for a in sys.argv[1:] if not a.startswith('--')]
     for name, bai, manual, frm, spf, head in REELS:
         if want and name not in want: continue
         raw, fr = f'/tmp/reel-raw-{name}', f'/tmp/reel-fr-{name}'
-        caps = capture(name, bai, manual, frm, spf, raw)
+        caps = json.load(open(f'{raw}/caps.json')) if '--compose' in sys.argv else capture(name, bai, manual, frm, spf, raw)
         dur = compose(name, head, raw, fr)
         print(name, len(caps), 'khung', round(dur, 1), 'giây', 'điểm', caps[-1]['score'], encode(name, fr, dur), flush=True)

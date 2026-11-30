@@ -28,7 +28,7 @@ THỰC HÀNH KHÁC
 TRA CỨU
 - Mức phạt theo Nghị định 168/2024/NĐ-CP (đã sửa đổi bởi Nghị định 238/2026/NĐ-CP), đèn cảnh báo trên táp-lô, kinh nghiệm lái xe.
 
-Ứng dụng miễn phí, không quảng cáo, không cần đăng ký tài khoản. Lý thuyết, biển báo và sa hình dùng được khi không có mạng; 120 video tình huống cần tải về một lần. Tiến độ học chỉ lưu trên máy của bạn.
+Ứng dụng miễn phí (có quảng cáo của Google sau khi nộp bài thi thử), không cần đăng ký tài khoản. Lý thuyết, biển báo và sa hình dùng được khi không có mạng; 120 video tình huống cần tải về một lần. Tiến độ học chỉ lưu trên máy của bạn.
 
 LƯU Ý: Ứng dụng được phát triển độc lập để hỗ trợ ôn tập, không phải ứng dụng của cơ quan nhà nước và không đại diện cho cơ quan nào. Câu hỏi lấy từ Bộ 600 câu hỏi dùng cho sát hạch lái xe cơ giới đường bộ do Cục Cảnh sát giao thông (Bộ Công an) công bố. Quy định có thể thay đổi, bạn nên đối chiếu với thông báo chính thức của cơ quan sát hạch.
 

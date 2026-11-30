@@ -620,7 +620,7 @@ function vThi(){
   return '<div class="result-center">'+ic3(res.pass?'trophy':'wrong','lg')+'<div class="score-ring" style="background:conic-gradient('+col+' '+pct+'%, var(--border) 0%)"><div class="score-inner"><div class="score-num" style="color:'+col+'">'+res.score+'</div><div class="score-total">/ '+ex.total+'</div></div></div>'+
     '<div class="result-status '+(res.pass?'pass':'fail')+'">'+(res.pass?'Đạt':'Không đạt')+'</div><div class="result-detail">'+detail+'</div>'+
     '<div class="result-actions">'+(res.pass?'<button class="btn btn-primary btn-block" data-act="exam-review">Xem đáp án chi tiết</button>':'<button class="btn btn-danger btn-block" data-act="exam-review" data-f="wrong">Xem câu làm sai</button>')+
-    '<button class="btn btn-outline btn-block" data-act="exam-again">Thi lại</button><button class="btn btn-outline btn-block" data-act="exam-home">Về trang chính</button></div></div>'+
+    '<button class="btn btn-outline btn-block" data-act="exam-again">Thi lại</button><button class="btn btn-outline btn-block" data-act="exam-home">Về trang chính</button></div>'+dkCard(res.pass?'Sẵn sàng đi học lái thật?':'Muốn có thầy kèm để thi chắc hơn?')+'</div>'+
     '<div class="grid-title">Kết quả từng câu</div><div class="q-grid">'+ex.ids.map(function(x,i){var ok=ex.ans[x]===qById(x).c;return '<button class="q-num '+(ok?'done':'wrong')+'" data-act="exam-review" data-i="'+i+'" aria-label="Câu '+(i+1)+(ok?', đúng':', sai')+'">'+(i+1)+'</button>';}).join('')+'</div>';
 }
 function vBien(){
@@ -636,8 +636,9 @@ function vTiendo(){
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:12px">Tiến độ từng chương</div>'+CHAPTERS.map(function(c){var l=inCh(c.id),d=learnedIn(l);return l.length?'<div class="ch-row"><div class="top"><span>'+esc(c.name)+'</span><span>'+Math.round(d/l.length*100)+'%</span></div>'+pbar(d,l.length)+'</div>':'';}).join('')+'</div>'+
     progressCharts()+offlineCard()+
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:8px">Lịch sử thi thử</div>'+(n?S.exams.map(function(e,i){var dt=new Date(e.t);return '<div class="history-item"><div><div style="font-weight:500">Thi thử #'+(n-i)+'</div><div class="muted">'+dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+', hạng '+esc(e.hang)+'</div></div><div class="history-score '+(e.pass?'pass':'fail')+'">'+e.score+'/'+e.total+' '+(e.pass?'Đạt':'Không đạt')+'</div></div>';}).join(''):'<p class="muted">Bạn chưa làm bài thi thử nào. Bấm nút tròn ở giữa thanh dưới để thi thử.</p>')+'</div>'+
+    dkCard('Chưa có nơi học lái xe?')+
     '<div class="app-actions"><button class="btn btn-outline" data-act="share-app">Chia sẻ app</button>'+(NATIVE?'<button class="btn btn-outline" data-act="rate-app">Đánh giá app</button>':'')+'</div>'+
-    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản '+APP_VER+'. Tiến độ chỉ lưu trên thiết bị này, app không thu thập hay gửi đi dữ liệu nào. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
+    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản '+APP_VER+'. Tiến độ chỉ lưu trên thiết bị này. App miễn phí nhờ quảng cáo của Google. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
 }
 function renderSheet(){
   var el=$('#scrim'),sh=U.sheet;
@@ -810,16 +811,30 @@ function docBody(x){
 var OFF={sw:false,vid:null,busy:false,n:0};
 /* Bản cài từ CH Play, App Store (Capacitor): mọi tệp, kể cả 120 video, đã nằm sẵn trong app nên không cần service worker và không cần tải thêm. */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-var APP_VER='1.0.1';
+var APP_VER='1.0.3';
 var PLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
 var STORE={play:'https://play.google.com/store/apps/details?id=vn.onthibanglai.app',ios:'https://apps.apple.com/app/id6839920481'};
 function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
   t.textContent=msg;clearTimeout(t._h);requestAnimationFrame(function(){t.classList.add('on');});t._h=setTimeout(function(){t.classList.remove('on');},ms||2000);}
 function plug(n){return NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;}
+/* Quảng cáo AdMob, chỉ bản Android: một quảng cáo toàn màn hình sau khi nộp bài thi thử, bỏ qua bài thi đầu tiên, cách nhau ít nhất 3 phút. */
+var ADS={unit:'ca-app-pub-2050727374201777/3690327289',ready:false,last:0,init:false};
+function adsLoad(){var A=plug('AdMob');if(!A)return;A.prepareInterstitial({adId:ADS.unit}).then(function(){ADS.ready=true;},function(){ADS.ready=false;});}
+function adsInit(){var A=plug('AdMob');if(!A||PLAT!=='android'||ADS.init)return;ADS.init=true;
+  A.initialize({}).then(function(){
+    if(!A.requestConsentInfo)return;
+    return A.requestConsentInfo().then(function(c){if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')return A.showConsentForm();}).catch(function(){});
+  }).then(function(){if(A.addListener)A.addListener('interstitialAdDismissed',function(){setTimeout(adsLoad,500);});adsLoad();}).catch(function(){});}
+function adsAfterExam(){var A=plug('AdMob');if(!A||!ADS.ready)return;if((S.exams||[]).length<2||Date.now()-ADS.last<180000)return;
+  ADS.ready=false;ADS.last=Date.now();A.showInterstitial().catch(function(){setTimeout(adsLoad,500);});}
+/* Đăng ký học lái xe: mở form trên web, trung tâm đối tác gọi lại tư vấn */
+var DANGKY='https://on-thi-gplx-chinh-sach.netlify.app/dang-ky/';
+function openDangKy(){var L=plug('AppLauncher');if(L&&L.openUrl){L.openUrl({url:DANGKY}).catch(function(){window.open(DANGKY,'_blank','noopener');});return;}window.open(DANGKY,'_blank','noopener');}
+function dkCard(t){return '<div class="card dk-card" style="margin:16px 0"><div class="fw6" style="margin-bottom:6px">'+t+'</div><div class="muted" style="font-size:14px;margin-bottom:12px">Để lại số điện thoại, trung tâm đào tạo lái xe gần bạn sẽ gọi tư vấn học phí và lịch khai giảng. Không mất phí đăng ký.</div><button class="btn btn-primary btn-block" data-act="dang-ky">Đăng ký học lái xe</button></div>';}
 function shareApp(){
   var title='Ôn thi GPLX: 600 câu, sa hình';
   var link=PLAT==='ios'?STORE.ios:PLAT==='android'?STORE.play:null;
-  var text='Ôn thi bằng lái xe miễn phí: 600 câu lý thuyết, thi thử, sa hình 3D và 120 tình huống. Không quảng cáo.';
+  var text='Ôn thi bằng lái xe miễn phí: 600 câu lý thuyết, thi thử, sa hình 3D và 120 tình huống.';
   var full=link?text:text+'\nAndroid: '+STORE.play+'\niPhone: '+STORE.ios;
   var Sh=plug('Share');
   if(Sh&&Sh.share){Sh.share({title:title,text:full,url:link||undefined,dialogTitle:'Chia sẻ app'}).catch(function(){});return;}
@@ -882,6 +897,7 @@ function finishExam(){
   S.exams.unshift({t:Date.now(),hang:ex.hang,score:ex.result.score,total:ex.total,pass:ex.result.pass});
   if(ex.setNo!==undefined){S.sets=S.sets||{};var sk=ex.setKey,o=S.sets[sk]=S.sets[sk]||{},old=o[ex.setNo];if(!old||ex.result.score>=old.score)o[ex.setNo]={score:ex.result.score,total:ex.total,pass:ex.result.pass};}
   S.exams=S.exams.slice(0,30);save();
+  setTimeout(adsAfterExam,600);
 }
 function startPractice(list,title,from){
   if(!list.length)return;
@@ -893,6 +909,7 @@ function startPractice(list,title,from){
 /* ===== SỰ KIỆN ===== */
 var ACT={
  'share-app':function(){shareApp();return false;},
+ 'dang-ky':function(){openDangKy();return false;},
  'rate-app':function(){rateApp();return false;},
  'pick-hang':function(){U.sheet={type:'hang'};},
  'sheet-close':function(){U.sheet=null;},
@@ -953,6 +970,7 @@ function ovExit(){var done=false;
 function mpClose(){var pc=document.querySelector('.mpp [data-p="close"]');if(pc)pc.click();return !!pc;}
 window.addEventListener('popstate',function(){if(mpClose()){ovOpen();return;}ovExit();});
 /* Nút quay lại của Android: đóng bảng hoặc màn đang mở, lùi một màn, hết đường lùi thì thu app xuống */
+if(NATIVE){try{adsInit();}catch(e){}}
 if(NATIVE){try{var CapApp=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CapApp&&CapApp.addListener)CapApp.addListener('backButton',function(e){
     if(U.sheet){U.sheet=null;render();return;}
