@@ -1,0 +1,27 @@
+--------- beginning of main
+11-30 19:05:14.904  1552  1552 E A       : onError
+11-30 19:05:14.904  1552  1552 E A       : com.google.android.apps.gsa.shared.speech.b.l: errorCode: 65561, engine: 2
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.staticplugins.bp.a.f.a(PG:23)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.s3.o.hi(PG:13)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.ci.g.a.f.e(PG:9)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:162)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.iO(PG:26)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.s3.p.c(PG:102)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.s3.q.run(PG:1)
+11-30 19:05:14.904  1552  1552 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+11-30 19:05:14.904  1552  1552 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:12)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bg.run(PG:3)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bg.run(PG:3)
+11-30 19:05:14.904  1552  1552 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-30 19:05:14.904  1552  1552 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-30 19:05:14.904  1552  1552 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:42)
+11-30 19:05:14.904  1552  1552 E A       : Caused by: com.google.android.apps.gsa.shared.speech.b.n: errorCode: 65586, engine: 2
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.s3.o.hi(PG:6)
+11-30 19:05:14.904  1552  1552 E A       : 	... 14 more
+11-30 19:05:14.904  1552  1552 E A       : Caused by: com.google.android.apps.gsa.shared.speech.b.j: errorCode: 401, engine: 2
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.i.b(PG:30)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hs(PG:11)
+11-30 19:05:14.904  1552  1552 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:135)
+11-30 19:05:14.904  1552  1552 E A       : 	... 12 more
