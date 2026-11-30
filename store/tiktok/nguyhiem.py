@@ -116,9 +116,9 @@ def frame_end():
     ic = Image.open(ICON).convert('RGB').resize((280, 280), Image.LANCZOS)
     m = Image.new('L', (840, 840), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 839, 839), 190, fill=255); m = m.resize((280, 280), Image.LANCZOS)
     im.paste(ic, (400, 520), m)
-    d.text((W / 2, 860), 'Luyện đủ 120 tình huống', font=font(F7, 70), fill=NAVY, anchor='mt')
-    d.text((W / 2, 955), 'trong app Ôn thi GPLX', font=font(F7, 70), fill=NAVY, anchor='mt')
-    d.text((W / 2, 1080), 'Bấm đúng lúc, có chấm điểm như thi thật', font=font(F5, 42), fill=NAVY, anchor='mt')
+    d.text((W / 2, 860), 'Luyện phản xạ với 120', font=font(F7, 70), fill=NAVY, anchor='mt')
+    d.text((W / 2, 955), 'tình huống nguy hiểm', font=font(F7, 70), fill=NAVY, anchor='mt')
+    d.text((W / 2, 1080), 'trong app Ôn thi GPLX, có chấm điểm phản xạ', font=font(F5, 42), fill=NAVY, anchor='mt')
     cta = 'Tải miễn phí trên CH Play'; fc = font(F7, 50); bw = int(d.textlength(cta, font=fc) + 110)
     d.rounded_rectangle(((W - bw) / 2, 1190, (W + bw) / 2, 1310), 60, fill=NAVY); d.text((W / 2, 1250), cta, font=fc, fill=WHITE, anchor='mm')
     return im

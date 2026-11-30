@@ -25,7 +25,7 @@ a{color:#1D4ED8}
 <p>Ôn thi GPLX (tên trên kho ứng dụng: "Ôn thi GPLX: 600 câu, sa hình", mã ứng dụng vn.onthibanglai.app) là ứng dụng miễn phí giúp ôn thi giấy phép lái xe. Ứng dụng do Công ty Cổ phần Y Dược Thanh Hải phát hành.</p>
 
 <h2>Dữ liệu lưu trên thiết bị</h2>
-<p>Tiến độ học, kết quả thi thử, các câu đã đánh dấu và hạng giấy phép bạn chọn chỉ được lưu trên thiết bị của bạn, không gửi về máy chủ của chúng tôi. Bạn có thể xóa bằng nút "Xóa toàn bộ tiến độ" trong mục Tiến độ, hoặc gỡ ứng dụng.</p>
+<p>Tiến độ học, kết quả thi thử, các câu đã đánh dấu và hạng giấy phép bạn chọn được lưu trên thiết bị của bạn. Chúng chỉ được gửi lên máy chủ khi bạn tự vào lớp của thầy (mục "Học cùng thầy" bên dưới). Bạn có thể xóa bằng nút "Xóa toàn bộ tiến độ" trong mục Tiến độ, hoặc gỡ ứng dụng.</p>
 <ul>
 <li>Không yêu cầu đăng ký tài khoản.</li>
 <li>Không xin quyền truy cập vị trí, danh bạ, máy ảnh, micrô hay bộ nhớ ngoài.</li>
@@ -41,6 +41,11 @@ a{color:#1D4ED8}
 <h2>Đăng ký học lái xe</h2>
 <p>Nếu bạn tự điền form "Đăng ký học lái xe" (họ tên, số điện thoại, hạng muốn học, khu vực), thông tin này được lưu trên dịch vụ biểu mẫu của Netlify và chỉ được chuyển cho trung tâm đào tạo lái xe đối tác ở khu vực bạn chọn để liên hệ tư vấn, khi bạn đã đánh dấu đồng ý. Chúng tôi không bán thông tin của bạn cho bên nào khác và không dùng để quảng cáo.</p>
 <p>Thông tin đăng ký được lưu tối đa 12 tháng. Bạn có thể yêu cầu xem, sửa hoặc xóa bằng cách gửi email tới địa chỉ liên hệ bên dưới.</p>
+
+<h2>Học cùng thầy (mã lớp)</h2>
+<p>Nếu bạn nhập mã lớp do thầy dạy lái xe gửi và đánh dấu đồng ý, ứng dụng gửi lên máy chủ Google Firebase (Cloud Firestore) các thông tin sau, để thầy của lớp đó xem được: tên bạn nhập, hạng đang ôn, số câu đã thuộc, số bài thi thử, số bài đạt, số lần sai câu điểm liệt, điểm và ngày của bài thi thử gần nhất, ngày vào lớp, phiên bản ứng dụng. Mỗi lần bạn nộp bài thi thử, các con số này được cập nhật. Để gửi được, ứng dụng tạo một mã nhận dạng ẩn danh của Firebase cho bản cài đặt này; bạn không cần tài khoản hay email.</p>
+<p>Thầy chỉ xem được học viên trong lớp của mình. Chúng tôi dùng các số liệu này để tính thưởng cho thầy theo số học viên học đều, không dùng để quảng cáo và không bán cho bên nào khác. Nếu bạn cài ứng dụng từ đường link của thầy, ứng dụng đọc mã lớp trong link cài đặt của CH Play để điền sẵn; bạn vẫn phải tự xác nhận mới vào lớp.</p>
+<p>Bạn có thể bấm "Rời lớp" trong mục Tiến độ bất cứ lúc nào: dữ liệu của bạn trên máy chủ bị xóa ngay. Thầy cũng có thể xóa bạn khỏi lớp. Bạn cũng có thể gửi email tới địa chỉ liên hệ bên dưới để yêu cầu xóa. Thầy dạy lái đăng nhập bằng Google và cung cấp họ tên, số điện thoại, nơi dạy để nhận mã lớp và liên hệ trả thưởng.</p>
 
 <h2>Trẻ em</h2>
 <p>Ứng dụng không hướng riêng tới trẻ em.</p>

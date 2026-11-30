@@ -1,0 +1,91 @@
+rules_version = '2';
+// Ôn thi GPLX: "Học cùng thầy".
+// codes/{MA}                      mã lớp -> thầy (ai cũng đọc được 1 mã để app hiện tên thầy)
+// teachers/{uid}                  hồ sơ thầy (thầy đăng nhập Google)
+// classes/{MA}/students/{uid}     tiến độ 1 học viên (học viên đăng nhập ẩn danh, chỉ ghi hồ sơ của chính mình)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isGoogle() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function isAdmin() {
+      return isGoogle() && request.auth.token.email == 'trinhxuanthang2469@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function codePath(code) { return /databases/$(database)/documents/codes/$(code); }
+    function ownsCode(code) {
+      return isGoogle() && exists(codePath(code)) && get(codePath(code)).data.teacherUid == request.auth.uid;
+    }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function nat(v, hi) { return v is int && v >= 0 && v <= hi; }
+
+    match /codes/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      // một thầy một mã: chỉ tạo được khi chưa có hồ sơ thầy (tạo cùng lô với hồ sơ)
+      allow create: if isGoogle() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['teacherUid', 'name', 'createdAt'])
+        && request.resource.data.teacherUid == request.auth.uid
+        && str(request.resource.data.name, 1, 60)
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/teachers/$(request.auth.uid));
+      allow update: if isAdmin() || (isGoogle() && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && str(request.resource.data.name, 1, 60));
+      allow delete: if isAdmin();
+    }
+
+    function validTeacher(d) {
+      return d.keys().hasOnly(['name', 'phone', 'center', 'area', 'code', 'email', 'createdAt', 'updatedAt'])
+        && str(d.name, 1, 60) && d.phone is string && d.phone.matches('^0[0-9]{9,10}$')
+        && str(d.center, 0, 120) && str(d.area, 0, 80) && d.code is string
+        && d.updatedAt == request.time;
+    }
+    match /teachers/{uid} {
+      allow get: if (isGoogle() && request.auth.uid == uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isGoogle() && request.auth.uid == uid && validTeacher(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && getAfter(codePath(request.resource.data.code)).data.teacherUid == uid;
+      allow update: if isAdmin() || (isGoogle() && request.auth.uid == uid && validTeacher(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'center', 'area', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    function validStudent(d) {
+      return d.keys().hasOnly(['name', 'hang', 'exams', 'passed', 'lietWrong', 'days', 'ready', 'recent', 'learned',
+          'totalQ', 'lastScore', 'lastTotal', 'lastPass', 'lastAt', 'joinedAt', 'activeAt', 'updatedAt', 'app'])
+        && d.keys().hasAll(['name', 'hang', 'exams', 'passed', 'lietWrong', 'days', 'joinedAt', 'updatedAt'])
+        && str(d.name, 1, 40) && str(d.hang, 1, 4)
+        && nat(d.exams, 5000) && nat(d.passed, d.exams) && nat(d.lietWrong, d.exams) && nat(d.days, d.exams)
+        && nat(d.get('ready', 0), 5) && nat(d.get('recent', 0), 5)
+        && nat(d.get('learned', 0), 1000) && nat(d.get('totalQ', 0), 1000)
+        && nat(d.get('lastScore', 0), 100) && nat(d.get('lastTotal', 0), 100) && d.get('lastPass', false) is bool
+        && d.get('lastAt', request.time) is timestamp && d.joinedAt is timestamp
+        && (!('activeAt' in d) || (d.activeAt is timestamp && d.exams >= 10 && d.days >= 3))
+        && str(d.get('app', ''), 0, 10)
+        && d.updatedAt == request.time;
+    }
+    match /classes/{code}/students/{sid} {
+      allow get: if (signedIn() && request.auth.uid == sid) || ownsCode(code) || isAdmin();
+      allow list: if ownsCode(code) || isAdmin();
+      allow create: if signedIn() && request.auth.uid == sid && exists(codePath(code))
+        && validStudent(request.resource.data) && request.resource.data.exams == 0;
+      // số bài chỉ tăng, mỗi bài cách nhau ít nhất 3 phút tính theo giờ máy chủ; ngày vào lớp, ngày đủ điều kiện không đổi
+      allow update: if signedIn() && request.auth.uid == sid && exists(codePath(code))
+        && validStudent(request.resource.data)
+        && request.resource.data.exams >= resource.data.exams
+        && request.resource.data.exams - resource.data.exams
+             <= 1 + (request.time.toMillis() - resource.data.updatedAt.toMillis()) / 180000
+        && request.resource.data.joinedAt == resource.data.joinedAt
+        && (!('activeAt' in resource.data) || request.resource.data.get('activeAt', null) == resource.data.activeAt);
+      allow delete: if (signedIn() && request.auth.uid == sid) || ownsCode(code) || isAdmin();
+    }
+
+    // trang quản trị đếm học viên của mọi lớp
+    match /{path=**}/students/{sid} {
+      allow read: if isAdmin();
+    }
+  }
+}

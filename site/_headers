@@ -1,0 +1,4 @@
+/lib/*.mjs
+  Content-Type: text/javascript; charset=utf-8
+/quan-tri/*
+  X-Robots-Tag: noindex

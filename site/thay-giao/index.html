@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dành cho thầy dạy lái xe: Ôn thi GPLX</title>
+<meta name="description" content="Thầy dạy lái xe lấy mã lớp miễn phí, xem học viên của mình đã thi thử bao nhiêu bài, đạt bao nhiêu, sai câu điểm liệt bao nhiêu lần.">
+<link rel="stylesheet" href="/lib/trang.css">
+</head>
+<body>
+<main>
+<h1>Dành cho thầy dạy lái xe</h1>
+<p class="lead">Lấy một mã lớp, gửi cho học viên. Học viên nhập mã trong app Ôn thi GPLX, thầy xem được từng em đã thi thử bao nhiêu bài, đạt bao nhiêu bài, sai câu điểm liệt bao nhiêu lần. Miễn phí. Mỗi quý, thầy có từ 100 học viên học đều trở lên thì được thưởng.</p>
+
+<div id="cho" class="khoi"><p>Đang tải…</p></div>
+
+<section id="dang-nhap" class="khoi" hidden>
+<h2>Đăng nhập</h2>
+<p>Thầy đăng nhập bằng tài khoản Google để lấy mã lớp và xem học viên.</p>
+<button id="nut-google" type="button">Đăng nhập bằng Google</button>
+<p class="mo" style="margin-top:12px">Nếu đang mở trang này trong Zalo hoặc Facebook mà không đăng nhập được, bấm dấu ba chấm ở góc trên và chọn mở bằng trình duyệt.</p>
+<p id="loi-dn" class="loi" role="alert" hidden></p>
+</section>
+
+<section id="ho-so" class="khoi" hidden>
+<h2>Lấy mã lớp</h2>
+<p>Số điện thoại dùng để liên hệ khi trả thưởng, không hiện cho học viên. Học viên chỉ thấy tên thầy.</p>
+<form id="form-ho-so" novalidate>
+<div class="f"><label for="ten">Họ và tên (học viên sẽ thấy tên này)</label><input id="ten" type="text" autocomplete="name" maxlength="60" required></div>
+<div class="f"><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" required></div>
+<div class="f"><label for="noi">Nơi dạy (trung tâm, trường)</label><input id="noi" type="text" maxlength="120"></div>
+<div class="f"><label for="kv">Khu vực (huyện, tỉnh)</label><input id="kv" type="text" maxlength="80"></div>
+<div class="f"><label class="ok"><input id="dong-y" type="checkbox"><span>Tôi đã đọc <a href="#quy-che">quy chế mã lớp</a> bên dưới và đồng ý.</span></label></div>
+<p id="loi-hs" class="loi" role="alert" hidden></p>
+<button id="nut-lay-ma" class="rong" type="submit">Lấy mã lớp</button>
+</form>
+</section>
+
+<section id="lop" hidden>
+<div class="khoi">
+<p style="margin:0">Mã lớp của <span id="ten-thay"></span></p>
+<div class="ma" id="ma"></div>
+<p>Gửi cho học viên đường link dưới đây. Học viên cài app từ link này thì app tự điền sẵn mã lớp. Học viên đã có app thì mở mục Tiến độ, bấm Nhập mã lớp.</p>
+<p><a id="link" href="#" target="_blank" rel="noopener"></a></p>
+<div class="hang-nut">
+<button id="nut-chep-tin" type="button">Chép tin nhắn gửi học viên</button>
+<button id="nut-chep-link" class="phu" type="button">Chép link</button>
+<span id="da-chep" class="mo" role="status"></span>
+</div>
+</div>
+
+<div class="so">
+<div><b id="so-hv">0</b>học viên trong lớp</div>
+<div><b id="so-san-sang">0</b>sẵn sàng thi</div>
+<div><b id="so-thuong">0</b>học đều trong quý <span id="ten-quy"></span></div>
+<div><b id="tien-thuong">0 đ</b>thưởng dự kiến quý này</div>
+</div>
+
+<div class="khoi">
+<div class="hang-nut" style="justify-content:space-between;margin-bottom:8px">
+<h2 style="margin:0">Học viên</h2>
+<button id="nut-tai-lai" class="phu nho" type="button">Tải lại</button>
+</div>
+<p class="mo">"Sẵn sàng thi": đạt ít nhất 4 trong 5 bài thi thử gần nhất. "Học đều": từ 10 bài thi thử trở lên, làm trong ít nhất 3 ngày khác nhau.</p>
+<div class="bang"><table>
+<thead><tr><th>Học viên</th><th>Hạng</th><th>Đã thuộc</th><th>Thi thử</th><th>Sai điểm liệt</th><th>Bài gần nhất</th><th>Trạng thái</th><th></th></tr></thead>
+<tbody id="ds"></tbody>
+</table></div>
+<p id="trong" class="mo" hidden>Chưa có học viên nào vào lớp. Gửi link ở trên cho học viên nhé.</p>
+<p id="loi-ds" class="loi" role="alert" hidden></p>
+</div>
+
+<div class="khoi">
+<h2>Thông tin của thầy</h2>
+<p id="tt-thay" class="mo"></p>
+<button id="nut-thoat" class="phu nho" type="button">Đăng xuất</button>
+</div>
+</section>
+
+<section id="quy-che" class="khoi">
+<h2>Quy chế mã lớp</h2>
+<p><b>Thầy được gì.</b> Xem kết quả thi thử của học viên trong lớp: số câu đã thuộc, số bài thi thử, số bài đạt, số lần sai câu điểm liệt, bài gần nhất. App và mã lớp miễn phí.</p>
+<p><b>Thưởng theo quý.</b> Tính theo số học viên học đều trong quý. Học viên học đều là học viên đã vào lớp của thầy, làm từ 10 bài thi thử trở lên trong ít nhất 3 ngày khác nhau; mỗi học viên chỉ tính một lần, vào quý em đạt mốc đó.</p>
+<ul id="bac-thuong"></ul>
+<p><b>Không tính.</b> Lượt bấm quảng cáo không bao giờ được tính thưởng. Thầy không nhắc học viên bấm vào quảng cáo; Google có thể khóa quảng cáo của app vì việc này, và khi đó chương trình thưởng dừng. Tài khoản học viên ảo, cài đi cài lại trên cùng máy để làm đủ số bài cũng không được tính.</p>
+<p><b>Trả thưởng.</b> Trong 15 ngày đầu quý sau, Trịnh Xuân Thắng gọi theo số điện thoại thầy đăng ký để đối chiếu và chuyển khoản.</p>
+<p><b>Dữ liệu học viên.</b> Học viên tự nhập mã và đồng ý gửi tiến độ cho thầy, và có thể rời lớp bất cứ lúc nào. Thầy chỉ dùng thông tin này để hướng dẫn học viên ôn thi. Xem <a href="/">chính sách quyền riêng tư</a>.</p>
+</section>
+<p class="mo">Liên hệ: trinhxuanthang2469@gmail.com</p>
+</main>
+
+<script type="module">
+import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  getFirestore, doc, getDoc, collection, getDocs, deleteDoc, writeBatch, serverTimestamp } from '/lib/fb.mjs';
+import { FB, SITE, PLAY, TIERS, bonus, quarterOf, ROMAN, vnd, esc, ngay, ready } from '/lib/cau-hinh.mjs';
+
+const $ = id => document.getElementById(id);
+const show = (...ids) => ['cho', 'dang-nhap', 'ho-so', 'lop'].forEach(i => { $(i).hidden = !ids.includes(i); });
+$('bac-thuong').innerHTML = TIERS.map(t => `<li>Từ ${t.min} học viên học đều trong quý: ${vnd(t.vnd)}</li>`).join('');
+
+if (!FB.apiKey) { $('cho').innerHTML = '<p>Trang dành cho thầy sắp mở. Thầy quay lại sau ít hôm nhé.</p>'; throw new Error('chưa cấu hình Firebase'); }
+
+const app = initializeApp(FB), auth = getAuth(app), db = getFirestore(app);
+auth.languageCode = 'vi';
+let me = null, prof = null, code = '';
+
+getRedirectResult(auth).catch(e => loiDN(e));
+function loiDN(e) { $('loi-dn').hidden = false; $('loi-dn').textContent = 'Chưa đăng nhập được (' + (e.code || e.message) + '). Thầy thử lại, hoặc mở trang bằng Chrome.'; }
+$('nut-google').onclick = async () => {
+  $('loi-dn').hidden = true;
+  const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, p); }
+  catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') { try { await signInWithRedirect(auth, p); } catch (e2) { loiDN(e2); } }
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') loiDN(e);
+  }
+};
+$('nut-thoat').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  me = u;
+  if (!u) { show('dang-nhap'); return; }
+  show('cho');
+  try {
+    const s = await getDoc(doc(db, 'teachers', u.uid));
+    if (!s.exists()) { $('ten').value = u.displayName || ''; show('ho-so'); return; }
+    prof = s.data(); code = prof.code; moLop();
+  } catch (e) { $('cho').innerHTML = '<p class="loi">Không tải được dữ liệu (' + esc(e.code || e.message) + '). Thầy tải lại trang.</p>'; }
+});
+
+const CHU = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function maMoi() { const a = new Uint32Array(6); crypto.getRandomValues(a); return Array.from(a, x => CHU[x % CHU.length]).join(''); }
+
+$('form-ho-so').onsubmit = async ev => {
+  ev.preventDefault();
+  const ten = $('ten').value.replace(/\s+/g, ' ').trim(), sdt = $('sdt').value.replace(/[^0-9]/g, ''), loi = $('loi-hs');
+  const m = !ten ? 'Thầy nhập họ tên.' : !/^0[0-9]{9,10}$/.test(sdt) ? 'Số điện thoại gồm 10 hoặc 11 chữ số, bắt đầu bằng số 0.' : !$('dong-y').checked ? 'Thầy cần đồng ý quy chế để lấy mã lớp.' : '';
+  if (m) { loi.hidden = false; loi.textContent = m; return; }
+  loi.hidden = true; $('nut-lay-ma').disabled = true; $('nut-lay-ma').textContent = 'Đang tạo mã…';
+  const data = { name: ten, phone: sdt, center: $('noi').value.trim().slice(0, 120), area: $('kv').value.trim().slice(0, 80), email: me.email || '' };
+  for (let lan = 0; lan < 5; lan++) {
+    const c = maMoi();
+    try {
+      if ((await getDoc(doc(db, 'codes', c))).exists()) continue;
+      const b = writeBatch(db);
+      b.set(doc(db, 'codes', c), { teacherUid: me.uid, name: ten, createdAt: serverTimestamp() });
+      b.set(doc(db, 'teachers', me.uid), { ...data, code: c, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      await b.commit();
+      prof = { ...data, code: c }; code = c; moLop(); return;
+    } catch (e) {
+      if (lan === 4 || e.code !== 'permission-denied') { loi.hidden = false; loi.textContent = 'Chưa tạo được mã lớp (' + (e.code || e.message) + '). Thầy thử lại.'; break; }
+    }
+  }
+  $('nut-lay-ma').disabled = false; $('nut-lay-ma').textContent = 'Lấy mã lớp';
+};
+
+const linkLop = () => SITE + '/lop/?ma=' + code;
+const tinNhan = () => `Các em cài app Ôn thi GPLX (miễn phí) để ôn lý thuyết và thi thử theo link này, rồi vào lớp mã ${code} để thầy theo dõi kết quả thi thử của các em: ${linkLop()}`;
+async function chep(t) { try { await navigator.clipboard.writeText(t); $('da-chep').textContent = 'Đã chép.'; } catch { $('da-chep').textContent = 'Không chép được, thầy bôi đen để chép.'; } setTimeout(() => $('da-chep').textContent = '', 4000); }
+$('nut-chep-tin').onclick = () => chep(tinNhan());
+$('nut-chep-link').onclick = () => chep(linkLop());
+$('nut-tai-lai').onclick = () => taiDS();
+
+function moLop() {
+  show('lop');
+  $('ten-thay').textContent = prof.name; $('ma').textContent = code;
+  $('link').textContent = linkLop(); $('link').href = linkLop();
+  $('tt-thay').textContent = [prof.name, prof.phone, prof.center, prof.area, me.email].filter(Boolean).join(', ');
+  taiDS();
+}
+
+let ds = [];
+async function taiDS() {
+  $('loi-ds').hidden = true;
+  try {
+    const s = await getDocs(collection(db, 'classes', code, 'students'));
+    ds = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    ds.sort((a, b) => ((b.updatedAt?.toMillis?.() || 0) - (a.updatedAt?.toMillis?.() || 0)));
+    veDS();
+  } catch (e) { $('loi-ds').hidden = false; $('loi-ds').textContent = 'Không tải được danh sách học viên (' + (e.code || e.message) + ').'; }
+}
+function veDS() {
+  const q = quarterOf(new Date());
+  const trongQuy = s => { if (!s.activeAt) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === q.y && t.q === q.q; };
+  const nThuong = ds.filter(trongQuy).length;
+  $('so-hv').textContent = ds.length;
+  $('so-san-sang').textContent = ds.filter(s => ready(s).k === 'san-sang').length;
+  $('so-thuong').textContent = nThuong; $('ten-quy').textContent = ROMAN[q.q] + '/' + q.y;
+  $('tien-thuong').textContent = vnd(bonus(nThuong));
+  $('trong').hidden = ds.length > 0;
+  $('ds').innerHTML = ds.map((s, i) => {
+    const r = ready(s);
+    const gn = s.lastTotal ? `${s.lastScore}/${s.lastTotal} ${s.lastPass ? 'đạt' : 'chưa đạt'}, ${ngay(s.lastAt)}` : '';
+    return `<tr><td class="ten">${esc(s.name)}</td><td>${esc(s.hang)}</td><td>${s.learned || 0}/${s.totalQ || 0}</td>`
+      + `<td>${s.passed}/${s.exams} đạt</td><td>${s.lietWrong}</td><td>${gn}</td>`
+      + `<td><span class="nhan ${r.k}">${r.t}</span>${trongQuy(s) ? ' <span class="nhan thuong">Học đều</span>' : ''}</td>`
+      + `<td><button class="xoa nho" type="button" data-i="${i}">Xóa</button></td></tr>`;
+  }).join('');
+}
+$('ds').onclick = async ev => {
+  const b = ev.target.closest('button[data-i]'); if (!b) return;
+  const s = ds[+b.dataset.i];
+  if (b.dataset.chac !== '1') { b.dataset.chac = '1'; b.textContent = 'Bấm lần nữa để xóa'; setTimeout(() => { if (b.isConnected) { b.dataset.chac = ''; b.textContent = 'Xóa'; } }, 5000); return; }
+  b.disabled = true;
+  try { await deleteDoc(doc(db, 'classes', code, 'students', s.id)); ds = ds.filter(x => x !== s); veDS(); }
+  catch (e) { b.disabled = false; $('loi-ds').hidden = false; $('loi-ds').textContent = 'Không xóa được (' + (e.code || e.message) + ').'; }
+};
+</script>
+</body>
+</html>

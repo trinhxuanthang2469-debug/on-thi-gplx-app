@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng ký học lái xe: Ôn thi GPLX</title>
+<style>
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#FFCB2E;color:#162954}
+main{max-width:34rem;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+p.lead{margin:0 0 20px}
+form{background:#fff;border-radius:22px;padding:22px 18px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.f{margin:0 0 16px}
+input[type=text],input[type=tel],select,textarea{box-sizing:border-box;width:100%;font:inherit;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;background:#fff;color:#162954}
+input:focus,select:focus,textarea:focus{outline:3px solid #162954;outline-offset:1px;border-color:#162954}
+.ok{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.ok input{width:22px;height:22px;margin-top:2px;flex:none}
+button{width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radius:999px;background:#162954;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.note{font-size:.9rem;margin:14px 0 0;color:#334155}
+.hp{position:absolute;left:-9999px}
+a{color:#162954}
+</style>
+</head>
+<body>
+<main>
+<h1>Đăng ký học lái xe</h1>
+<p class="lead">Để lại số điện thoại, trung tâm đào tạo lái xe đối tác ở khu vực của bạn sẽ gọi tư vấn học phí và lịch khai giảng. Đăng ký không mất phí.</p>
+<form name="dang-ky-hoc-lai" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="web">
+<input type="hidden" name="form-name" value="dang-ky-hoc-lai">
+<p class="hp"><label>Không điền ô này <input name="web"></label></p>
+<div class="f"><label for="ten">Họ và tên</label><input id="ten" name="ho_ten" type="text" autocomplete="name" required></div>
+<div class="f"><label for="sdt">Số điện thoại</label><input id="sdt" name="so_dien_thoai" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +.]{9,15}" required></div>
+<div class="f"><label for="hang">Hạng muốn học</label>
+<select id="hang" name="hang" required>
+<option value="">Chọn hạng</option>
+<option>A1 (xe máy đến 125 cm³)</option>
+<option>A (xe máy trên 125 cm³)</option>
+<option>B số tự động</option>
+<option>B số sàn</option>
+<option>C1</option>
+<option>C</option>
+<option>Nâng hạng hoặc hạng khác</option>
+</select></div>
+<div class="f"><label for="tinh">Tỉnh, thành phố</label>
+<select id="tinh" name="tinh" required>
+<option>Thanh Hóa</option>
+<option>Tỉnh, thành phố khác</option>
+</select></div>
+<div class="f"><label for="kv">Xã, phường bạn ở</label><input id="kv" name="khu_vuc" type="text" placeholder="Ví dụ: phường Hạc Thành"></div>
+<div class="f"><label for="ghichu">Ghi chú (không bắt buộc)</label><textarea id="ghichu" name="ghi_chu" rows="2" placeholder="Ví dụ: muốn học buổi tối"></textarea></div>
+<div class="f"><label class="ok"><input type="checkbox" name="dong_y" value="co" required> Tôi đồng ý để Ôn thi GPLX chuyển thông tin trên cho trung tâm đào tạo lái xe đối tác liên hệ tư vấn.</label></div>
+<button type="submit">Gửi đăng ký</button>
+<p class="note">Thông tin chỉ dùng để trung tâm liên hệ tư vấn. Xem <a href="/">chính sách quyền riêng tư</a>.</p>
+</form>
+</main>
+</body>
+</html>

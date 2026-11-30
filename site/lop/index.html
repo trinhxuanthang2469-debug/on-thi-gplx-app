@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vào lớp ôn thi GPLX</title>
+<meta name="description" content="Cài app Ôn thi GPLX miễn phí và vào lớp của thầy để thầy theo dõi kết quả thi thử.">
+<link rel="stylesheet" href="/lib/trang.css">
+</head>
+<body>
+<main class="hep">
+<h1 id="tieu-de">Vào lớp ôn thi lái xe</h1>
+<p class="lead">Ôn lý thuyết và thi thử trong app Ôn thi GPLX, miễn phí. Vào lớp để thầy xem được kết quả thi thử và nhắc em ôn phần còn yếu.</p>
+<div class="khoi">
+<p style="margin:0">Mã lớp</p>
+<div class="ma" id="ma">––––––</div>
+<p><b>Chưa có app:</b> bấm nút dưới để cài từ CH Play. Mở app lần đầu, app tự điền mã lớp, em chỉ cần nhập tên.</p>
+<a id="nut-cai" class="nut rong" href="https://play.google.com/store/apps/details?id=vn.onthibanglai.app">Cài app trên CH Play</a>
+<p style="margin-top:16px"><b>Đã có app:</b> mở app, vào mục Tiến độ, bấm Nhập mã lớp và nhập mã ở trên.</p>
+<p class="mo" style="margin:0">App hiện chỉ có trên điện thoại Android.</p>
+</div>
+<p class="mo"><a href="/">Chính sách quyền riêng tư</a></p>
+</main>
+<script type="module">
+import { FB, PLAY } from '/lib/cau-hinh.mjs';
+const ma = (new URLSearchParams(location.search).get('ma') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+if (ma.length === 6) {
+  document.getElementById('ma').textContent = ma;
+  document.getElementById('nut-cai').href = PLAY + '&referrer=' + encodeURIComponent('lop=' + ma + '&utm_source=lop&utm_medium=thay');
+  if (FB.apiKey) fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/codes/${ma}?key=${FB.apiKey}`)
+    .then(r => r.ok ? r.json() : null).then(d => { const n = d?.fields?.name?.stringValue; if (n) document.getElementById('tieu-de').textContent = 'Vào lớp của thầy ' + n; }).catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị mã lớp: Ôn thi GPLX</title>
+<link rel="stylesheet" href="/lib/trang.css">
+</head>
+<body>
+<main>
+<h1>Quản trị mã lớp</h1>
+<p class="lead">Số học viên học đều của từng thầy theo quý, để đối chiếu trả thưởng. Học viên học đều: từ 10 bài thi thử trong ít nhất 3 ngày khác nhau; tính vào quý em đạt mốc đó.</p>
+
+<div id="cho" class="khoi"><p>Đang tải…</p></div>
+
+<section id="dang-nhap" class="khoi" hidden>
+<button id="nut-google" type="button">Đăng nhập bằng Google</button>
+<p id="loi-dn" class="loi" role="alert" hidden></p>
+</section>
+
+<section id="bang" hidden>
+<div class="khoi">
+<div class="hang-nut">
+<label for="quy" style="margin:0">Quý</label>
+<select id="quy" style="width:auto"></select>
+<button id="nut-csv" class="phu nho" type="button">Tải bảng CSV</button>
+<button id="nut-tai-lai" class="phu nho" type="button">Tải lại</button>
+<button id="nut-thoat" class="phu nho" type="button">Đăng xuất</button>
+</div>
+</div>
+<div class="so">
+<div><b id="s-thay">0</b>thầy có mã lớp</div>
+<div><b id="s-hv">0</b>học viên trong các lớp</div>
+<div><b id="s-deu">0</b>học viên học đều trong quý</div>
+<div><b id="s-tien">0 đ</b>tổng thưởng của quý</div>
+</div>
+<div class="khoi">
+<div class="bang"><table>
+<thead><tr><th>Thầy</th><th>Mã</th><th>Điện thoại</th><th>Nơi dạy, khu vực</th><th>Học viên</th><th>Học đều trong quý</th><th>Thưởng</th><th>Lấy mã ngày</th></tr></thead>
+<tbody id="ds"></tbody>
+</table></div>
+<p class="mo" style="margin-top:12px">Trước khi chuyển khoản, xem kỹ những lớp tăng đột biến: nhiều học viên vào lớp cùng ngày, tên giống nhau, hoặc làm đúng 10 bài rồi dừng.</p>
+</div>
+</section>
+<p id="loi" class="loi" role="alert" hidden></p>
+</main>
+<script type="module">
+import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
+  getFirestore, collection, collectionGroup, getDocs } from '/lib/fb.mjs';
+import { FB, ADMIN, bonus, quarterOf, ROMAN, vnd, esc, ngay } from '/lib/cau-hinh.mjs';
+
+const $ = id => document.getElementById(id);
+const show = (...ids) => ['cho', 'dang-nhap', 'bang'].forEach(i => { $(i).hidden = !ids.includes(i); });
+if (!FB.apiKey) { $('cho').innerHTML = '<p>Chưa cấu hình Firebase.</p>'; throw new Error('no config'); }
+const app = initializeApp(FB), auth = getAuth(app), db = getFirestore(app);
+const loi = m => { $('loi').hidden = !m; $('loi').textContent = m || ''; };
+
+$('nut-google').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $('loi-dn').hidden = false; $('loi-dn').textContent = e.code || e.message; });
+$('nut-thoat').onclick = () => signOut(auth);
+
+const now = quarterOf(new Date()), quys = [];
+for (let i = 0; i < 6; i++) { let q = now.q - i, y = now.y; while (q < 1) { q += 4; y--; } quys.push({ y, q }); }
+$('quy').innerHTML = quys.map((x, i) => `<option value="${i}">Quý ${ROMAN[x.q]}/${x.y}</option>`).join('');
+$('quy').onchange = () => ve();
+$('nut-tai-lai').onclick = () => tai();
+
+let thay = [], hv = [], dong = [];
+onAuthStateChanged(auth, u => {
+  if (!u) { show('dang-nhap'); return; }
+  if (u.email !== ADMIN) { show(); loi('Tài khoản ' + u.email + ' không có quyền xem trang này.'); signOut(auth); return; }
+  loi(''); tai();
+});
+async function tai() {
+  show('cho');
+  try {
+    const [t, s] = await Promise.all([getDocs(collection(db, 'teachers')), getDocs(collectionGroup(db, 'students'))]);
+    thay = t.docs.map(d => ({ uid: d.id, ...d.data() }));
+    hv = s.docs.map(d => ({ code: d.ref.parent.parent.id, ...d.data() }));
+    show('bang'); ve();
+  } catch (e) { show(); loi('Không tải được dữ liệu (' + (e.code || e.message) + ').'); }
+}
+function ve() {
+  const sel = quys[+$('quy').value];
+  const trong = s => { if (!s.activeAt) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === sel.y && t.q === sel.q; };
+  dong = thay.map(t => {
+    const cua = hv.filter(s => s.code === t.code), deu = cua.filter(trong).length;
+    return { ...t, tong: cua.length, deu, tien: bonus(deu) };
+  }).sort((a, b) => b.deu - a.deu || b.tong - a.tong);
+  $('s-thay').textContent = thay.length; $('s-hv').textContent = hv.length;
+  $('s-deu').textContent = dong.reduce((a, r) => a + r.deu, 0);
+  $('s-tien').textContent = vnd(dong.reduce((a, r) => a + r.tien, 0));
+  $('ds').innerHTML = dong.map(r => `<tr><td class="ten">${esc(r.name)}<div class="mo">${esc(r.email)}</div></td><td>${esc(r.code)}</td><td>${esc(r.phone)}</td>`
+    + `<td style="white-space:normal">${esc([r.center, r.area].filter(Boolean).join(', '))}</td><td>${r.tong}</td><td>${r.deu}</td><td>${r.tien ? vnd(r.tien) : ''}</td><td>${ngay(r.createdAt)}</td></tr>`).join('');
+}
+$('nut-csv').onclick = () => {
+  const sel = quys[+$('quy').value];
+  const rows = [['Thay', 'Email', 'Ma', 'Dien thoai', 'Noi day', 'Khu vuc', 'Hoc vien', 'Hoc deu trong quy', 'Thuong (VND)']]
+    .concat(dong.map(r => [r.name, r.email, r.code, r.phone, r.center, r.area, r.tong, r.deu, r.tien]));
+  const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `thuong-quy-${sel.q}-${sel.y}.csv`; a.click();
+};
+</script>
+</body>
+</html>

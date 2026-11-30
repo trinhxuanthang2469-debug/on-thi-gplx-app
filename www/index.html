@@ -271,6 +271,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;tex
 .scrim{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{background:var(--bg);color:var(--text);width:100%;max-width:480px;max-height:88%;overflow-y:auto;border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:20px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-lg)}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fld{display:block;margin:14px 0 0}.fld>span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.fld .search-box{margin-bottom:0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px;line-height:1.45}.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--primary)}
+.lop-err{color:var(--danger);font-size:14px;font-weight:600;margin:0 0 12px}
 .sheet-title{font-size:20px;font-weight:700}
 .hang-opt{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:12px;width:100%}
 .hang-opt[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-light)}
@@ -538,7 +541,7 @@ function vHome(){
   return '<div class="home-header"><div class="hero-txt"><div class="hero-lab">Ôn thi hạng</div><div class="hero-big">'+esc(h.id)+'</div><p class="hero-desc">'+esc(h.desc)+'</p><button class="btn hero-btn" data-act="pick-hang">Chuyển hạng</button></div>'+
     '<div class="hero3d" data-model="'+hm+'" role="img" aria-label="Mô hình 3D của hạng '+esc(h.id)+', kéo ngang để xoay">'+poster(hm)+'</div></div>'+
     (U.exam&&!U.exam.done?'<div class="card exam-resume"><p><b>Bạn đang làm dở một bài thi thử.</b> Đồng hồ vẫn chạy, hết giờ app sẽ tự nộp bài.</p><button class="btn btn-primary btn-block" data-act="go" data-v="thi-thu">Làm tiếp bài thi</button></div>':'')+statsRow(r)+
-    '<div class="goal-card"><div class="goal-header"><span class="fw6">Mục tiêu hôm nay</span><span class="goal-num">'+tc+'/'+GOAL+'</span></div>'+pbar(tc,GOAL)+'</div>'+
+    lopCard(true)+'<div class="goal-card"><div class="goal-header"><span class="fw6">Mục tiêu hôm nay</span><span class="goal-num">'+tc+'/'+GOAL+'</span></div>'+pbar(tc,GOAL)+'</div>'+
     '<div class="streak-row">'+ic3('flame','sm')+'<span>'+(st>0?'Chuỗi '+st+' ngày liên tiếp':'Làm một câu để bắt đầu chuỗi ngày học')+'</span></div>'+
     '<button class="btn btn-primary continue-btn" data-act="chapter" data-id="'+next.id+'">Học tiếp Chương '+ROMAN[next.id-1]+'</button>'+
     '<div class="func-grid">'+
@@ -636,9 +639,9 @@ function vTiendo(){
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:12px">Tiến độ từng chương</div>'+CHAPTERS.map(function(c){var l=inCh(c.id),d=learnedIn(l);return l.length?'<div class="ch-row"><div class="top"><span>'+esc(c.name)+'</span><span>'+Math.round(d/l.length*100)+'%</span></div>'+pbar(d,l.length)+'</div>':'';}).join('')+'</div>'+
     progressCharts()+offlineCard()+
     '<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:8px">Lịch sử thi thử</div>'+(n?S.exams.map(function(e,i){var dt=new Date(e.t);return '<div class="history-item"><div><div style="font-weight:500">Thi thử #'+(n-i)+'</div><div class="muted">'+dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+', hạng '+esc(e.hang)+'</div></div><div class="history-score '+(e.pass?'pass':'fail')+'">'+e.score+'/'+e.total+' '+(e.pass?'Đạt':'Không đạt')+'</div></div>';}).join(''):'<p class="muted">Bạn chưa làm bài thi thử nào. Bấm nút tròn ở giữa thanh dưới để thi thử.</p>')+'</div>'+
-    dkCard('Chưa có nơi học lái xe?')+
+    lopCard()+dkCard('Chưa có nơi học lái xe?')+
     '<div class="app-actions"><button class="btn btn-outline" data-act="share-app">Chia sẻ app</button>'+(NATIVE?'<button class="btn btn-outline" data-act="rate-app">Đánh giá app</button>':'')+'</div>'+
-    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản '+APP_VER+'. Tiến độ chỉ lưu trên thiết bị này. App miễn phí nhờ quảng cáo của Google. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
+    '<button class="btn btn-outline btn-block" data-act="reset-ask">Xóa toàn bộ tiến độ</button><p class="foot">Phiên bản '+APP_VER+'. '+(S.lop?'Tiến độ lưu trên thiết bị này; kết quả thi thử được gửi cho thầy của lớp '+esc(S.lop.code)+'.':'Tiến độ chỉ lưu trên thiết bị này.')+' App miễn phí nhờ quảng cáo của Google. <a href="https://on-thi-gplx-chinh-sach.netlify.app/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>';
 }
 function renderSheet(){
   var el=$('#scrim'),sh=U.sheet;
@@ -651,6 +654,8 @@ function renderSheet(){
     var p=U.practice;
     body='<div class="sheet-head"><div class="sheet-title">Chọn câu</div>'+close+'</div><div class="q-grid wide">'+
       p.ids.map(function(id,i){var s=stat(id),pk=p.picked[id],c=i===p.i?'current':p.readonly?(pk===qById(id).c?'done':'wrong'):(s.last===1?'done':s.last===0?'wrong':'');return '<button class="q-num '+c+'" data-act="jump" data-i="'+i+'">'+id+'</button>';}).join('')+'</div>';
+  }else if(sh.type==='lop'){
+    body=lopSheet(sh,close);
   }else if(sh.type==='sign'){
     var s=SIGNS.filter(function(x){return x.code===sh.code;})[0];
     body='<div class="sheet-head"><div class="sheet-title">Biển '+esc(s.code)+'</div>'+close+'</div>'+signSvg(s.code,'sign-big')+'<div class="card"><div class="fw6">'+esc(s.name)+'</div><p style="margin-top:6px;font-size:15px">'+esc(s.mean)+'</p></div>';
@@ -811,7 +816,7 @@ function docBody(x){
 var OFF={sw:false,vid:null,busy:false,n:0};
 /* Bản cài từ CH Play, App Store (Capacitor): mọi tệp, kể cả 120 video, đã nằm sẵn trong app nên không cần service worker và không cần tải thêm. */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-var APP_VER='1.0.3';
+var APP_VER='1.0.4';
 var PLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
 var STORE={play:'https://play.google.com/store/apps/details?id=vn.onthibanglai.app',ios:'https://apps.apple.com/app/id6839920481'};
 function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
@@ -830,6 +835,72 @@ function adsAfterExam(){var A=plug('AdMob');if(!A||!ADS.ready)return;if((S.exams
 /* Đăng ký học lái xe: mở form trên web, trung tâm đối tác gọi lại tư vấn */
 var DANGKY='https://on-thi-gplx-chinh-sach.netlify.app/dang-ky/';
 function openDangKy(){var L=plug('AppLauncher');if(L&&L.openUrl){L.openUrl({url:DANGKY}).catch(function(){window.open(DANGKY,'_blank','noopener');});return;}window.open(DANGKY,'_blank','noopener');}
+/* ===== HỌC CÙNG THẦY: học viên nhập mã lớp, app gửi tiến độ thi thử cho thầy (Firebase, gọi thẳng REST) ===== */
+var FB={key:'AIzaSyAwdascJYOiuDhhDKObVxmhhqjoUFgSW7U',project:'on-thi-gplx-8eff3'};                                                   /* điền khi đã tạo dự án Firebase */
+var LOP_ON=!!(FB.key&&FB.project);
+var FS='https://firestore.googleapis.com/v1/projects/'+FB.project+'/databases/(default)/documents/';
+function lopCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);}
+function fbJ(r){if(r.ok)return r.status===204?{}:r.json();return r.json().catch(function(){return {};}).then(function(b){var m=b.error&&(b.error.status||b.error.message)||'';var e=new Error(m||('HTTP '+r.status));e.status=r.status;e.code=m;throw e;});}
+function fbSet(r){S.lopAuth={uid:r.localId||r.user_id,rt:r.refreshToken||r.refresh_token,it:r.idToken||r.id_token,exp:Date.now()+(+(r.expiresIn||r.expires_in)||3600)*1000};save();return S.lopAuth;}
+function fbSignUp(){return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(fbJ).then(fbSet);}
+function fbAuth(){var a=S.lopAuth;
+  if(a&&a.it&&a.exp>Date.now()+120000)return Promise.resolve(a);
+  if(!a||!a.rt)return fbSignUp();
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)}).then(fbJ).then(fbSet)
+    .catch(function(e){if(e.status===400){S.lopAuth=null;return fbSignUp();}throw e;});}
+function fsv(v){if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return {integerValue:String(Math.max(0,Math.round(v)))};if(v instanceof Date)return {timestampValue:v.toISOString()};return {stringValue:String(v)};}
+function fsDoc(o){var f={};Object.keys(o).forEach(function(k){if(o[k]!==null&&o[k]!==undefined)f[k]=fsv(o[k]);});return {fields:f};}
+function lopPayload(){var c=S.lop,all=pool(),l=c.last;
+  return {name:c.name,hang:S.hang,exams:c.n,passed:c.pass,lietWrong:c.liet,days:Object.keys(c.days).length,
+    ready:c.h.filter(function(x){return x==='p';}).length,recent:c.h.length,learned:learnedIn(all),totalQ:all.length,
+    lastScore:l?l.score:null,lastTotal:l?l.total:null,lastPass:l?l.pass:null,lastAt:l?new Date(l.t):null,
+    joinedAt:new Date(c.joined),activeAt:c.active?new Date(c.active):null,app:APP_VER};}
+function lopPut(c,mustExist){return fbAuth().then(function(a){                       /* commit để máy chủ tự ghi giờ cập nhật (updatedAt) */
+  var doc=fsDoc(lopPayload());doc.name='projects/'+FB.project+'/databases/(default)/documents/classes/'+c.code+'/students/'+a.uid;
+  return fetch(FS.replace(/\/$/,'')+':commit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.it},
+    body:JSON.stringify({writes:[{update:doc,updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:!!mustExist}}]})}).then(fbJ);});}
+function lopSync(){if(!LOP_ON||!S.lop)return Promise.resolve();var c=S.lop;c.dirty=true;save();
+  return lopPut(c,true).then(function(){c.dirty=false;c.sent=Date.now();save();},function(e){
+    if(S.lop===c&&(e.status===404||e.code==='NOT_FOUND'||e.code==='FAILED_PRECONDITION')){S.lop=null;save();toast('Thầy đã xóa bạn khỏi lớp '+c.code+'.',4000);if(QUESTIONS.length)render();}
+    throw e;});}
+function lopJoin(code,name){
+  return fetch(FS+'codes/'+code+'?key='+FB.key).then(fbJ).then(function(d){
+    var c={code:code,teacher:(d.fields&&d.fields.name&&d.fields.name.stringValue)||'',name:name,n:0,pass:0,liet:0,days:{},h:[],joined:Date.now()},prev=S.lop;
+    S.lop=c;
+    return lopPut(c,false).catch(function(e){if(e.status===409||e.code==='ALREADY_EXISTS')return lopPut(c,true);throw e;})
+      .then(function(){c.sent=Date.now();S.lopInvite=null;save();return c;},function(e){S.lop=prev;throw e;});
+  },function(e){if(e.status===404){var x=new Error('nocode');x.nocode=true;throw x;}throw e;});}
+function lopLeave(){var c=S.lop;if(!c)return Promise.resolve();
+  return fbAuth().then(function(a){return fetch(FS+'classes/'+c.code+'/students/'+a.uid,{method:'DELETE',headers:{'Authorization':'Bearer '+a.it}}).then(fbJ);})
+    .catch(function(e){if(e.status!==404)throw e;}).then(function(){S.lop=null;save();});}
+function lopAfterExam(ex){var c=S.lop;if(!c)return;
+  if(Object.keys(ex.ans).length<ex.total/2)return;                                /* bài bỏ trống quá nửa không tính */
+  var r=ex.result,d=new Date();
+  c.n++;if(r.pass)c.pass++;if(r.lietWrong)c.liet++;
+  c.days[d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()]=1;
+  c.h.unshift(r.pass?'p':r.lietWrong?'l':'f');c.h=c.h.slice(0,5);
+  c.last={score:r.score,total:ex.total,pass:r.pass,t:Date.now()};
+  if(!c.active&&c.n>=10&&Object.keys(c.days).length>=3)c.active=Date.now();     /* học viên "đang học thật": 10 bài trở lên, trong 3 ngày khác nhau */
+  save();lopSync().catch(function(){});}
+function lopInit(){
+  if(!LOP_ON)return;
+  var m=/[?&]lop=([A-Za-z0-9]{6})/.exec(location.search);if(m&&!S.lop){S.lopInvite=lopCode(m[1]);save();}
+  if(S.lop&&S.lop.dirty)setTimeout(function(){lopSync().catch(function(){});},4000);
+  var R=plug('InstallReferrer');if(!R||S.refChecked)return;
+  var done=false;setTimeout(function(){done=true;},8000);
+  R.get().then(function(o){if(done)return;S.refChecked=true;var mm=/(?:^|&)lop(?:=|%3D)([A-Za-z0-9]{6})/.exec((o&&o.referrer)||'');
+    if(mm&&!S.lop){S.lopInvite=lopCode(mm[1]);}save();if(QUESTIONS.length)render();}).catch(function(){});}
+function lopCard(home){if(!LOP_ON)return '';var c=S.lop;
+  if(home)return !c&&S.lopInvite?'<div class="card" style="margin-bottom:16px"><div class="fw6" style="margin-bottom:6px">Thầy của bạn đã gửi mã lớp '+esc(S.lopInvite)+'</div><div class="muted" style="font-size:14px;margin-bottom:12px">Vào lớp để thầy theo dõi kết quả thi thử và nhắc bạn ôn phần còn yếu.</div><button class="btn btn-primary btn-block" data-act="lop-open">Vào lớp</button></div>':'';
+  if(!c)return '<div class="card" style="margin:16px 0"><div class="fw6" style="margin-bottom:6px">Học cùng thầy</div><div class="muted" style="font-size:14px;margin-bottom:12px">Thầy dạy lái cho bạn mã lớp? Nhập mã để thầy theo dõi kết quả thi thử và nhắc bạn ôn phần còn yếu.</div><button class="btn btn-outline btn-block" data-act="lop-open">Nhập mã lớp</button></div>';
+  return '<div class="card" style="margin:16px 0"><div class="fw6" style="margin-bottom:6px">Lớp của thầy '+esc(c.teacher||c.code)+'</div><div class="muted" style="font-size:14px;margin-bottom:12px">Mã lớp '+esc(c.code)+'. Thầy xem được '+c.n+' bài thi thử bạn làm từ khi vào lớp.'+(c.dirty?' Kết quả mới chưa gửi được, app sẽ gửi lại khi có mạng.':'')+'</div><div class="q-actions"><button class="btn btn-outline" data-act="lop-sync">Gửi lại kết quả</button><button class="btn btn-outline" data-act="lop-leave-ask">Rời lớp</button></div></div>';}
+function lopSheet(sh,close){
+  return '<div class="sheet-head"><div class="sheet-title">Vào lớp của thầy</div>'+close+'</div>'+
+    '<label class="fld"><span>Mã lớp, 6 ký tự</span><input class="search-box" id="lop-code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(sh.code||'')+'"></label>'+
+    '<label class="fld"><span>Tên của bạn, để thầy nhận ra</span><input class="search-box" id="lop-name" maxlength="40" autocomplete="name" value="'+esc(sh.name||'')+'"></label>'+
+    '<label class="chk"><input type="checkbox" id="lop-ok"'+(sh.ok?' checked':'')+'><span>Tôi đồng ý gửi cho thầy: tên, hạng đang ôn, số câu đã thuộc, số bài thi thử, số bài đạt, số lần sai câu điểm liệt và ngày thi thử gần nhất. Tôi có thể rời lớp bất cứ lúc nào.</span></label>'+
+    (sh.err?'<p class="lop-err" role="alert">'+esc(sh.err)+'</p>':'')+
+    '<button class="btn btn-primary btn-block" data-act="lop-join"'+(sh.busy?' disabled':'')+'>'+(sh.busy?'Đang vào lớp…':'Vào lớp')+'</button>';}
 function dkCard(t){return '<div class="card dk-card" style="margin:16px 0"><div class="fw6" style="margin-bottom:6px">'+t+'</div><div class="muted" style="font-size:14px;margin-bottom:12px">Để lại số điện thoại, trung tâm đào tạo lái xe gần bạn sẽ gọi tư vấn học phí và lịch khai giảng. Không mất phí đăng ký.</div><button class="btn btn-primary btn-block" data-act="dang-ky">Đăng ký học lái xe</button></div>';}
 function shareApp(){
   var title='Ôn thi GPLX: 600 câu, sa hình';
@@ -897,6 +968,7 @@ function finishExam(){
   S.exams.unshift({t:Date.now(),hang:ex.hang,score:ex.result.score,total:ex.total,pass:ex.result.pass});
   if(ex.setNo!==undefined){S.sets=S.sets||{};var sk=ex.setKey,o=S.sets[sk]=S.sets[sk]||{},old=o[ex.setNo];if(!old||ex.result.score>=old.score)o[ex.setNo]={score:ex.result.score,total:ex.total,pass:ex.result.pass};}
   S.exams=S.exams.slice(0,30);save();
+  try{lopAfterExam(ex);}catch(e){}
   setTimeout(adsAfterExam,600);
 }
 function startPractice(list,title,from){
@@ -910,6 +982,18 @@ function startPractice(list,title,from){
 var ACT={
  'share-app':function(){shareApp();return false;},
  'dang-ky':function(){openDangKy();return false;},
+ 'lop-open':function(){U.sheet={type:'lop',code:S.lopInvite||'',name:(S.lop&&S.lop.name)||S.lopName||'',ok:false};},
+ 'lop-join':function(){var sh=U.sheet;if(!sh||sh.busy)return;
+   sh.code=lopCode($('#lop-code').value);sh.name=$('#lop-name').value.replace(/\s+/g,' ').trim().slice(0,40);sh.ok=$('#lop-ok').checked;sh.err='';
+   if(sh.code.length!==6){sh.err='Mã lớp gồm 6 chữ hoặc số, thầy gửi cho bạn.';return;}
+   if(!sh.name){sh.err='Nhập tên để thầy biết bạn là ai.';return;}
+   if(!sh.ok){sh.err='Bạn cần đồng ý gửi tiến độ cho thầy thì mới vào lớp được.';return;}
+   sh.busy=true;S.lopName=sh.name;
+   lopJoin(sh.code,sh.name).then(function(c){if(U.sheet===sh)U.sheet=null;toast('Đã vào lớp của thầy '+(c.teacher||c.code)+'.',3000);render();},
+     function(e){sh.busy=false;sh.err=e.nocode?'Không có lớp nào mang mã '+sh.code+'. Kiểm tra lại mã thầy gửi.':'Chưa vào lớp được. Kiểm tra kết nối mạng rồi thử lại.';render();});},
+ 'lop-sync':function(){lopSync().then(function(){toast('Đã gửi kết quả cho thầy.');render();},function(){if(S.lop)toast('Chưa gửi được. Kiểm tra kết nối mạng rồi thử lại.');render();});},
+ 'lop-leave-ask':function(){U.sheet={type:'confirm',danger:true,title:'Rời lớp '+S.lop.code+'?',text:'Thầy sẽ không xem được tiến độ của bạn nữa, và kết quả đã gửi cho thầy sẽ bị xóa. Tiến độ ôn thi trên máy này vẫn giữ nguyên.',yes:'Rời lớp',no:'Ở lại',act:'lop-leave'};},
+ 'lop-leave':function(){U.sheet=null;lopLeave().then(function(){toast('Đã rời lớp.');render();},function(){toast('Chưa rời lớp được. Kiểm tra kết nối mạng rồi thử lại.');});},
  'rate-app':function(){rateApp();return false;},
  'pick-hang':function(){U.sheet={type:'hang'};},
  'sheet-close':function(){U.sheet=null;},
@@ -971,6 +1055,7 @@ function mpClose(){var pc=document.querySelector('.mpp [data-p="close"]');if(pc)
 window.addEventListener('popstate',function(){if(mpClose()){ovOpen();return;}ovExit();});
 /* Nút quay lại của Android: đóng bảng hoặc màn đang mở, lùi một màn, hết đường lùi thì thu app xuống */
 if(NATIVE){try{adsInit();}catch(e){}}
+try{lopInit();}catch(e){}
 if(NATIVE){try{var CapApp=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CapApp&&CapApp.addListener)CapApp.addListener('backButton',function(e){
     if(U.sheet){U.sheet=null;render();return;}
