@@ -5,3 +5,10 @@ Mỗi dòng: id mô phỏng | tiêu đề | TikTok | Facebook Reel
 - 87 | Qua đường sắt ban đêm | TikTok 4/12 20:00 | -
 - 33 | Gần trường học | TikTok 2/12 12:00 | FB Reel đăng 1/12
 - 18 | Xe đỗ ven đường mở cửa | TikTok 3/12 12:00 | FB Reel 2/12 19:30
+- 5 | Xe máy phía trước bất ngờ rẽ trái | TikTok 4/12 12:00 | FB Reel 3/12 19:30
+- 1 | Người đi bộ ló ra từ sau xe tải | TikTok 5/12 12:00 | FB Reel 4/12 19:30
+- 30 | Đường làng, đàn bò phía trước | TikTok 6/12 12:00 | FB Reel 5/12 19:30
+- 42 | Đèn xanh, xe máy rẽ cắt ngang | TikTok 7/12 12:00 | FB Reel 6/12 19:30
+- 89 | Xe đạp băng qua đường không nhìn | TikTok 8/12 12:00 | FB Reel 7/12 19:30
+- 32 | Ban đêm bị đèn pha chói, người qua đường | TikTok 9/12 12:00 | FB Reel 8/12 19:30
+- 78 | Đèn vừa xanh, xe máy cố vượt đèn đỏ | TikTok 10/12 12:00 | FB Reel 9/12 19:30

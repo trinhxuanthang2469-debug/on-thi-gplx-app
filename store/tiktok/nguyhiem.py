@@ -29,10 +29,31 @@ CASES = {
     18: ('Xe đỗ ven đường,|tài xế sắp mở cửa', 10.3, (415, 215, 505, 285),
          'Cửa mở bất ngờ có thể đập trúng người đi xe máy, xe đạp hoặc khiến bạn đánh lái gấp.',
          'Giảm tốc, đi cách xe đỗ ít nhất một cánh cửa. Khi chính bạn mở cửa: nhìn kỹ phía sau trước.'),
+    42: ('Đèn xanh vừa bật,|xe máy rẽ cắt ngang', 8.8, (550, 210, 620, 275),
+         'Đèn xanh không có nghĩa là đường đã trống: xe đang rẽ vẫn có thể cắt ngang trước đầu xe.',
+         'Đừng vội tăng ga khi đèn vừa xanh. Quan sát hai bên, đi chậm qua giao lộ, sẵn sàng phanh.'),
+    1: ('Người đi bộ ló ra|từ sau xe tải', 8.7, (335, 210, 405, 290),
+        'Xe tải lớn che khuất tầm nhìn: người đi bộ bước ra thường xuất hiện rất gần đầu xe bạn.',
+        'Đến gần vạch qua đường hoặc xe lớn đang đỗ: giảm tốc, sẵn sàng nhường đường cho người đi bộ.'),
+    5: ('Xe máy phía trước|bất ngờ rẽ trái', 11.3, (415, 220, 480, 295),
+        'Xe máy có thể rẽ đột ngột, không bật xi nhan, cắt ngang ngay trước đầu xe bạn.',
+        'Giữ khoảng cách đủ xa, không bám sát. Thấy người lái quay đầu hay nghiêng xe là chuẩn bị phanh.'),
+    30: ('Đường làng,|đàn bò ở phía trước', 12.5, (330, 195, 550, 255),
+         'Gia súc di chuyển khó đoán: có thể đứng yên hoặc bất ngờ đi ngang qua đường.',
+         'Giảm tốc từ xa, không bấm còi dồn dập, đi thật chậm qua và giữ khoảng cách an toàn.'),
+    78: ('Đèn vừa xanh,|xe máy vẫn cố vượt đèn đỏ', 12.3, (615, 195, 700, 265),
+         'Lúc đèn vừa chuyển, xe ở hướng kia vẫn cố lao qua cho kịp, ngay trước đầu xe bạn.',
+         'Đèn vừa xanh: chờ một hai giây, nhìn các hướng cho chắc rồi mới đi.'),
+    89: ('Xe đạp băng qua đường|không nhìn xe', 11.2, (270, 195, 375, 290),
+         'Người đi xe đạp băng qua đường không quan sát, cắt ngang ngay phía trước bạn.',
+         'Thấy xe đạp hay người đi bộ hướng ra đường: giảm tốc sớm và sẵn sàng nhường đường.'),
+    32: ('Ban đêm bị đèn pha chói,|có người qua đường', 11.4, (395, 215, 465, 300),
+         'Đèn pha xe ngược chiều làm lóa mắt, người đi bộ gần như biến mất trong vùng chói.',
+         'Bị chói: giảm tốc ngay, nhìn về mép phải đường, không nhìn thẳng vào đèn, đi chậm đến khi nhìn rõ.'),
 }
 T_LEAD, T_FREEZE, T_AFTER, T_END = 1.0, 7.0, 2.5, 3.0
 VOICE = os.path.join(HERE, 'vo')                                            # giọng đọc Vbee đã cắt theo đoạn
-VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6'), 33: ('s33a', 's33b', 's33c'), 18: ('s18a', 's18b', 's18c')}
+VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6'), 33: ('s33a', 's33b', 's33c'), 18: ('s18a', 's18b', 's18c'), **{i: (f's{i}a', f's{i}b', f's{i}c') for i in (42, 1, 5, 30, 78, 89, 32)}}
 VO_END = 'seg7'
 
 
