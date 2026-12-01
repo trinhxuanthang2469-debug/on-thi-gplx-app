@@ -6,8 +6,8 @@ import json, os, subprocess, sys, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WWW = '/home/claude/gplx-app/www'
-F7, F5 = '/home/claude/advid/bvp-700.ttf', '/home/claude/advid/bvp-500.ttf'
+WWW = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'www')
+F7, F5 = os.path.join(HERE, 'fonts', 'bvp-700.ttf'), os.path.join(HERE, 'fonts', 'bvp-500.ttf')
 ICON = os.path.join(os.path.dirname(HERE), 'icon-512.png')
 MUSIC = os.path.join(os.path.dirname(HERE), 'ads', 'music.py')
 YEL, NAVY, WHITE, RED = (255, 203, 46), (22, 41, 84), (255, 255, 255), (214, 69, 69)
@@ -23,10 +23,16 @@ CASES = {
     87: ('Qua đường sắt ban đêm,|không đèn, không rào chắn', 7.0, (405, 110, 585, 250),
          'Đoạn giao cắt không có đèn và rào chắn: tàu có thể tới bất ngờ, ban đêm rất khó nhận ra.',
          'Giảm tốc từ xa, dừng lại nhìn hai phía và lắng nghe rồi mới qua. Không bám đuôi xe trước qua đường ray.'),
+    33: ('Gần trường học,|bạn có thấy em nhỏ này?', 10.2, (540, 200, 640, 310),
+         'Trẻ em thường chạy ra đường bất ngờ, không nhìn xe, nhất là giờ tan học.',
+         'Giảm tốc khi thấy biển trường học hoặc học sinh, sẵn sàng phanh, đi cách xa lề đường.'),
+    18: ('Xe đỗ ven đường,|tài xế sắp mở cửa', 10.3, (415, 215, 505, 285),
+         'Cửa mở bất ngờ có thể đập trúng người đi xe máy, xe đạp hoặc khiến bạn đánh lái gấp.',
+         'Giảm tốc, đi cách xe đỗ ít nhất một cánh cửa. Khi chính bạn mở cửa: nhìn kỹ phía sau trước.'),
 }
 T_LEAD, T_FREEZE, T_AFTER, T_END = 1.0, 7.0, 2.5, 3.0
-VOICE = '/home/claude/vbee'                                            # giọng đọc Vbee đã cắt theo đoạn
-VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6')}
+VOICE = os.path.join(HERE, 'vo')                                            # giọng đọc Vbee đã cắt theo đoạn
+VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6'), 33: ('s33a', 's33b', 's33c'), 18: ('s18a', 's18b', 's18c')}
 VO_END = 'seg7'
 
 
@@ -126,8 +132,8 @@ def frame_end():
 
 def render(sid):
     head, tf, box, warn, fix = CASES[sid]
-    v_hook, v_warn, v_fix = [f'{VOICE}/{n}.wav' for n in VO[sid]]
-    v_end = f'{VOICE}/{VO_END}.wav'
+    v_hook, v_warn, v_fix = [f'{VOICE}/{n}.mp3' for n in VO[sid]]
+    v_end = f'{VOICE}/{VO_END}.mp3'
     d_hook, d_warn, d_fix, d_end = map(dur, (v_hook, v_warn, v_fix, v_end))
     bg = base(head, sid)
     lead = max(6.0, d_hook + 0.8)
