@@ -50,10 +50,22 @@ CASES = {
     32: ('Ban đêm bị đèn pha chói,|có người qua đường', 11.4, (395, 215, 465, 300),
          'Đèn pha xe ngược chiều làm lóa mắt, người đi bộ gần như biến mất trong vùng chói.',
          'Bị chói: giảm tốc ngay, nhìn về mép phải đường, không nhìn thẳng vào đèn, đi chậm đến khi nhìn rõ.'),
+    2: ('Đèn đã xanh,|vẫn có người qua đường', 15.4, (345, 215, 395, 290),
+        'Người đi bộ vượt đèn hoặc chưa qua hết vẫn còn trên vạch khi đèn bên bạn đã xanh.',
+        'Đèn xanh vẫn phải nhường người còn trên vạch. Đi chậm, quan sát hết vạch rồi mới tăng tốc.'),
+    13: ('Xe đạp từ vỉa hè|lao xuống qua đường', 10.2, (465, 235, 530, 295),
+         'Người đi xe đạp từ vỉa hè có thể lao xuống đường bất ngờ, ngay trước mũi xe.',
+         'Gần vạch qua đường: giảm tốc, để ý vỉa hè hai bên, sẵn sàng dừng nhường đường.'),
+    36: ('Đường làng,|xe máy từ ngõ lao ra', 15.8, (605, 210, 755, 300),
+         'Ngõ nhỏ bị tường che khuất: xe máy từ trong ngõ có thể lao thẳng ra đường.',
+         'Qua đầu ngõ khuất tầm nhìn: giảm tốc, đi xa mép đường, sẵn sàng phanh.'),
+    47: ('Nhường xe cứu thương,|xe bên trái lại tạt đầu', 15.9, (275, 225, 430, 300),
+         'Lúc mọi người nhường xe ưu tiên, có xe lợi dụng tăng tốc, cắt ngang đầu xe bạn.',
+         'Nhường xe ưu tiên nhưng chuyển làn từ từ, nhìn gương, giữ khoảng cách với xe xung quanh.'),
 }
 T_LEAD, T_FREEZE, T_AFTER, T_END = 1.0, 7.0, 2.5, 3.0
 VOICE = os.path.join(HERE, 'vo')                                            # giọng đọc Vbee đã cắt theo đoạn
-VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6'), 33: ('s33a', 's33b', 's33c'), 18: ('s18a', 's18b', 's18c'), **{i: (f's{i}a', f's{i}b', f's{i}c') for i in (42, 1, 5, 30, 78, 89, 32)}}
+VO = {75: ('seg1', 'seg2', 'seg3'), 87: ('seg4', 'seg5', 'seg6'), 33: ('s33a', 's33b', 's33c'), 18: ('s18a', 's18b', 's18c'), **{i: (f's{i}a', f's{i}b', f's{i}c') for i in (42, 1, 5, 30, 78, 89, 32, 2, 13, 36, 47)}}
 VO_END = 'seg7'
 
 
