@@ -623,7 +623,7 @@ function vThi(){
   return '<div class="result-center">'+ic3(res.pass?'trophy':'wrong','lg')+'<div class="score-ring" style="background:conic-gradient('+col+' '+pct+'%, var(--border) 0%)"><div class="score-inner"><div class="score-num" style="color:'+col+'">'+res.score+'</div><div class="score-total">/ '+ex.total+'</div></div></div>'+
     '<div class="result-status '+(res.pass?'pass':'fail')+'">'+(res.pass?'Đạt':'Không đạt')+'</div><div class="result-detail">'+detail+'</div>'+
     '<div class="result-actions">'+(res.pass?'<button class="btn btn-primary btn-block" data-act="exam-review">Xem đáp án chi tiết</button>':'<button class="btn btn-danger btn-block" data-act="exam-review" data-f="wrong">Xem câu làm sai</button>')+
-    '<button class="btn btn-outline btn-block" data-act="exam-again">Thi lại</button><button class="btn btn-outline btn-block" data-act="exam-home">Về trang chính</button></div>'+dkCard(res.pass?'Sẵn sàng đi học lái thật?':'Muốn có thầy kèm để thi chắc hơn?')+'</div>'+
+    '<button class="btn btn-outline btn-block" data-act="exam-again">Thi lại</button><button class="btn btn-outline btn-block" data-act="exam-home">Về trang chính</button></div>'+(res.pass?'<div class="card" style="margin:16px 0"><div class="fw6" style="margin-bottom:6px">Bạn ôn tốt rồi!</div><div class="muted" style="font-size:14px;margin-bottom:12px">Gửi app cho bạn bè cũng đang ôn thi bằng lái'+(NATIVE?', hoặc đánh giá để nhiều người tìm thấy app hơn':'')+'.</div><div class="app-actions"><button class="btn btn-outline" data-act="share-app">Gửi cho bạn</button>'+(NATIVE?'<button class="btn btn-outline" data-act="rate-app">Đánh giá app</button>':'')+'</div></div>':'')+dkCard(res.pass?'Sẵn sàng đi học lái thật?':'Muốn có thầy kèm để thi chắc hơn?')+'</div>'+
     '<div class="grid-title">Kết quả từng câu</div><div class="q-grid">'+ex.ids.map(function(x,i){var ok=ex.ans[x]===qById(x).c;return '<button class="q-num '+(ok?'done':'wrong')+'" data-act="exam-review" data-i="'+i+'" aria-label="Câu '+(i+1)+(ok?', đúng':', sai')+'">'+(i+1)+'</button>';}).join('')+'</div>';
 }
 function vBien(){
@@ -816,7 +816,7 @@ function docBody(x){
 var OFF={sw:false,vid:null,busy:false,n:0};
 /* Bản cài từ CH Play, App Store (Capacitor): mọi tệp, kể cả 120 video, đã nằm sẵn trong app nên không cần service worker và không cần tải thêm. */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-var APP_VER='1.0.4';
+var APP_VER='1.0.5';
 var PLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
 var STORE={play:'https://play.google.com/store/apps/details?id=vn.onthibanglai.app',ios:'https://apps.apple.com/app/id6839920481'};
 function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
@@ -908,9 +908,9 @@ function shareApp(){
   var title='Ôn thi GPLX: 600 câu, sa hình';
   var link=PLAT==='ios'?STORE.ios:PLAT==='android'?STORE.play:null;
   var text='Ôn thi bằng lái xe miễn phí: 600 câu lý thuyết, thi thử, sa hình 3D và 120 tình huống.';
-  var full=link?text:text+'\nAndroid: '+STORE.play+'\niPhone: '+STORE.ios;
+  var full=text+'\nAndroid: '+STORE.play+'\niPhone: '+STORE.ios;
   var Sh=plug('Share');
-  if(Sh&&Sh.share){Sh.share({title:title,text:full,url:link||undefined,dialogTitle:'Chia sẻ app'}).catch(function(){});return;}
+  if(Sh&&Sh.share){Sh.share({title:title,text:full,dialogTitle:'Chia sẻ app'}).catch(function(){});return;}
   if(navigator.share){navigator.share({title:title,text:full}).catch(function(){});return;}
   var done=function(){toast('Đã chép đường link, bạn dán vào tin nhắn để gửi.',2600);};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(done,function(){toast('Không chép được, hãy gửi link: '+STORE.play,3500);});}

@@ -1,6 +1,6 @@
 {
   "name": "on-thi-gplx",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Ôn thi GPLX: bản đóng gói cho CH Play và App Store (Capacitor)",
   "scripts": {
