@@ -12,9 +12,11 @@ Mỗi dòng: id mô phỏng | tiêu đề | TikTok | Facebook Reel
 - 89 | Xe đạp băng qua đường không nhìn | TikTok 8/12 12:00 | FB Reel 7/12 19:30
 - 32 | Ban đêm bị đèn pha chói, người qua đường | TikTok 9/12 12:00 | FB Reel 8/12 19:30
 - 78 | Đèn vừa xanh, xe máy cố vượt đèn đỏ | TikTok 10/12 12:00 | FB Reel 9/12 19:30
-- 2 | Đèn đã xanh, vẫn có người qua đường | - | FB Reel 10/12 19:30
+- 2 | Đèn đã xanh, vẫn có người qua đường | TikTok 8/12 21:50 (mẫu mới) | FB Reel 10/12 19:30
 - 13 | Xe đạp từ vỉa hè lao xuống qua đường | - | FB Reel 11/12 19:30
 - 36 | Đường làng, xe máy từ ngõ lao ra | - | FB Reel 12/12 19:30
 - 47 | Nhường xe cứu thương, xe bên trái tạt đầu | - | FB Reel 13/12 19:30
 
 8/12: làm lại theo mẫu mới (3 giây đầu dừng hình nguy hiểm + "BẠN CÓ PHANH KỊP?" + tua lại; huy hiệu App Store/Google Play suốt video; thẻ kết có huy hiệu, "Link tải ở phần bình luận"). Đã lên lịch lại FB Reel 32 (8/12), 78 (9/12), 2 (10/12), 13 (11/12), 36 (12/12), 47 (13/12) lúc 19:30; bản cũ chuyển sang bản nháp (Không đăng).
+
+8/12 21:50: đăng TikTok video 2 (mẫu mới). Mọi video TikTok trước đó vẫn 0 lượt xem; kiểm tra nội dung nhanh chạy >13 phút không ra kết quả.
