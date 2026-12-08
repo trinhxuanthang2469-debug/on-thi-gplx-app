@@ -222,8 +222,8 @@ def hook_frame(hbg, still, t, box):
         d.text((W / 2, yy), ln, font=font(F7, sz), fill=RED, anchor='mt')
     d.text((W / 2, VY + VH + 60), 'Chỉ có khoảng 1 giây', font=font(F7, 64), fill=NAVY, anchor='mt')
     d.text((W / 2, VY + VH + 150), 'để nhận ra mối nguy này', font=font(F7, 64), fill=NAVY, anchor='mt')
-    if t < 0.18:                                                          # chớp trắng
-        a = int(255 * (1 - t / 0.18)); im = Image.blend(im, Image.new('RGB', (W, H), WHITE), a / 255)
+    if 0.04 < t < 0.22:                                                   # chớp trắng (khung đầu giữ nguyên để làm ảnh bìa)
+        a = 0.85 * (1 - (t - 0.04) / 0.18); im = Image.blend(im, Image.new('RGB', (W, H), WHITE), a)
     return strip(im)
 
 
