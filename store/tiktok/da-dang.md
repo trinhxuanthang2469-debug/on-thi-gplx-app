@@ -16,3 +16,5 @@ Mỗi dòng: id mô phỏng | tiêu đề | TikTok | Facebook Reel
 - 13 | Xe đạp từ vỉa hè lao xuống qua đường | - | FB Reel 11/12 19:30
 - 36 | Đường làng, xe máy từ ngõ lao ra | - | FB Reel 12/12 19:30
 - 47 | Nhường xe cứu thương, xe bên trái tạt đầu | - | FB Reel 13/12 19:30
+
+8/12: làm lại theo mẫu mới (3 giây đầu dừng hình nguy hiểm + "BẠN CÓ PHANH KỊP?" + tua lại; huy hiệu App Store/Google Play suốt video; thẻ kết có huy hiệu, "Link tải ở phần bình luận"). Đã lên lịch lại FB Reel 32 (8/12), 78 (9/12), 2 (10/12), 13 (11/12), 36 (12/12), 47 (13/12) lúc 19:30; bản cũ chuyển sang bản nháp (Không đăng).
