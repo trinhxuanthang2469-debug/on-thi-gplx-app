@@ -20,3 +20,4 @@ Mỗi dòng: id mô phỏng | tiêu đề | TikTok | Facebook Reel
 8/12: làm lại theo mẫu mới (3 giây đầu dừng hình nguy hiểm + "BẠN CÓ PHANH KỊP?" + tua lại; huy hiệu App Store/Google Play suốt video; thẻ kết có huy hiệu, "Link tải ở phần bình luận"). Đã lên lịch lại FB Reel 32 (8/12), 78 (9/12), 2 (10/12), 13 (11/12), 36 (12/12), 47 (13/12) lúc 19:30; bản cũ chuyển sang bản nháp (Không đăng).
 
 8/12 21:50: đăng TikTok video 2 (mẫu mới). Mọi video TikTok trước đó vẫn 0 lượt xem; kiểm tra nội dung nhanh chạy >13 phút không ra kết quả.
+8/12 22:35–22:50: làm ấm TikTok trên Chrome: xem ~12 video học lái/600 câu/mô phỏng, thả tim 6, bình luận 3 (Minh Phát, Thầy Tuấn, Khoẻ Cùng Tui; không link). Bỏ qua kênh Thanh Hóa. Kiểm tra tài khoản (app): Không có vấn đề tồn đọng. Thử nghiệm: 9/12 đăng video 13 từ điện thoại, so với video hẹn giờ từ web.
