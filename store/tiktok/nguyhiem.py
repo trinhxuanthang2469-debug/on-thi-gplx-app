@@ -71,7 +71,7 @@ VO_END = 'seg7'
 
 def dur(path):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout)
-VY, VH = 470, 608                                                     # khung video 1080x608
+VY, VH = 560, 608                                                     # khung video 1080x608
 _f = {}
 
 
@@ -175,13 +175,13 @@ def badges_row(h, gap):
     return row
 
 
-STRIP_Y = 1772
+STRIP_Y = 452
 _strip = {}
 
 
 def strip(im):
     """Dải huy hiệu cố định ở đáy khung, có từ giây đầu tiên."""
-    if 'r' not in _strip: _strip['r'] = badges_row(96, 24)
+    if 'r' not in _strip: _strip['r'] = badges_row(80, 22)
     r = _strip['r']; im.paste(r, ((W - r.width) // 2, STRIP_Y), r)
     return im
 
@@ -215,9 +215,9 @@ def hook_frame(hbg, still, t, box):
     """0–HOOK_T giây: khung hình đúng lúc nguy hiểm, phóng to, khung đỏ nháy, chữ lớn bật ra, chớp trắng lúc mở."""
     im = compose(hbg, still, t, box, zoom=0.45)
     d = ImageDraw.Draw(im)
-    k = ease(t / 0.25); sz = int(104 * (0.6 + 0.4 * k))
+    k = ease(t / 0.25); sz = int(90 * (0.6 + 0.4 * k))
     for i, ln in enumerate(('BẠN CÓ', 'PHANH KỊP?')):
-        yy = 232 + i * int(sz * 1.22)
+        yy = 232 + i * int(sz * 1.32)
         d.text((W / 2 + 4, yy + 4), ln, font=font(F7, sz), fill=NAVY, anchor='mt')
         d.text((W / 2, yy), ln, font=font(F7, sz), fill=RED, anchor='mt')
     d.text((W / 2, VY + VH + 60), 'Chỉ có khoảng 1 giây', font=font(F7, 64), fill=NAVY, anchor='mt')
