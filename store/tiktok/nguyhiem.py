@@ -147,6 +147,42 @@ def compose(bg, vid, t_in_freeze=None, box=None, panel=None, prompt=None, zoom=0
             ty = yy + 78
             for ln in lines: d.text((96, ty), ln, font=fe, fill=NAVY if k else WHITE); ty += 54
             y += hgt + 22
+    return strip(im)
+
+
+BADGES = os.path.join(os.path.dirname(HERE), 'badges')
+
+
+def badge(kind, h):
+    """Huy hiệu tải app (nền đen, viền xám) cao h px."""
+    w = int(h * (3.0 if kind == 'ios' else 3.35)); s = 3                 # vẽ to gấp 3 rồi thu nhỏ cho mịn
+    im = Image.new('RGBA', (w * s, h * s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), int(h * s * 0.2), fill=(0, 0, 0, 255), outline=(166, 166, 166, 255), width=max(2, s * 2))
+    lg = Image.open(os.path.join(BADGES, 'apple.png' if kind == 'ios' else 'googleplay_color.png')).convert('RGBA')
+    ls = int(h * s * (0.62 if kind == 'ios' else 0.58)); lg = lg.resize((ls, ls), Image.LANCZOS)
+    lx = int(h * s * 0.2); im.alpha_composite(lg, (lx, (h * s - ls) // 2))
+    tx = lx + ls + int(h * s * 0.16)
+    small, big = ('Tải về trên', 'App Store') if kind == 'ios' else ('TẢI NỘI DUNG TRÊN', 'Google Play')
+    d.text((tx, int(h * s * 0.33)), small, font=font(F5, int(h * s * 0.2)), fill=WHITE, anchor='lm')
+    d.text((tx, int(h * s * 0.66)), big, font=font(F7, int(h * s * 0.38)), fill=WHITE, anchor='lm')
+    return im.resize((w, h), Image.LANCZOS)
+
+
+def badges_row(h, gap):
+    a, b = badge('ios', h), badge('android', h)
+    row = Image.new('RGBA', (a.width + gap + b.width, h), (0, 0, 0, 0))
+    row.alpha_composite(a, (0, 0)); row.alpha_composite(b, (a.width + gap, 0))
+    return row
+
+
+STRIP_Y = 1772
+_strip = {}
+
+
+def strip(im):
+    """Dải huy hiệu cố định ở đáy khung, có từ giây đầu tiên."""
+    if 'r' not in _strip: _strip['r'] = badges_row(96, 24)
+    r = _strip['r']; im.paste(r, ((W - r.width) // 2, STRIP_Y), r)
     return im
 
 
@@ -158,9 +194,65 @@ def frame_end():
     d.text((W / 2, 860), 'Luyện phản xạ với 120', font=font(F7, 70), fill=NAVY, anchor='mt')
     d.text((W / 2, 955), 'tình huống nguy hiểm', font=font(F7, 70), fill=NAVY, anchor='mt')
     d.text((W / 2, 1080), 'trong app Ôn thi GPLX, có chấm điểm phản xạ', font=font(F5, 42), fill=NAVY, anchor='mt')
-    cta = 'Tải miễn phí trên CH Play'; fc = font(F7, 50); bw = int(d.textlength(cta, font=fc) + 110)
-    d.rounded_rectangle(((W - bw) / 2, 1190, (W + bw) / 2, 1310), 60, fill=NAVY); d.text((W / 2, 1250), cta, font=fc, fill=WHITE, anchor='mm')
+    r = badges_row(130, 30); im.paste(r, ((W - r.width) // 2, 1180), r)
+    d.text((W / 2, 1360), 'Miễn phí · tìm “Ôn thi GPLX”', font=font(F7, 50), fill=NAVY, anchor='mt')
+    pill = 'Link tải ở phần bình luận'; fc = font(F7, 44); bw = int(d.textlength(pill, font=fc) + 100)
+    d.rounded_rectangle(((W - bw) / 2, 1460, (W + bw) / 2, 1560), 50, fill=RED); d.text((W / 2, 1510), pill, font=fc, fill=WHITE, anchor='mm')
     return im
+
+
+HOOK_T, REW_T = 1.4, 0.7                                                # giây: cảnh "gây sốc" đầu video, rồi tua lại
+
+
+def hook_bg(sid):
+    im = Image.new('RGB', (W, H), YEL); d = ImageDraw.Draw(im)
+    chip = f'Tình huống nguy hiểm · số {sid}/120'; fc = font(F7, 36); tw = d.textlength(chip, font=fc)
+    d.rounded_rectangle((60, 150, 60 + tw + 60, 216), 33, fill=RED); d.text((90, 183), chip, font=fc, fill=WHITE, anchor='lm')
+    return im
+
+
+def hook_frame(hbg, still, t, box):
+    """0–HOOK_T giây: khung hình đúng lúc nguy hiểm, phóng to, khung đỏ nháy, chữ lớn bật ra, chớp trắng lúc mở."""
+    im = compose(hbg, still, t, box, zoom=0.45)
+    d = ImageDraw.Draw(im)
+    k = ease(t / 0.25); sz = int(104 * (0.6 + 0.4 * k))
+    for i, ln in enumerate(('BẠN CÓ', 'PHANH KỊP?')):
+        yy = 232 + i * int(sz * 1.22)
+        d.text((W / 2 + 4, yy + 4), ln, font=font(F7, sz), fill=NAVY, anchor='mt')
+        d.text((W / 2, yy), ln, font=font(F7, sz), fill=RED, anchor='mt')
+    d.text((W / 2, VY + VH + 60), 'Chỉ có khoảng 1 giây', font=font(F7, 64), fill=NAVY, anchor='mt')
+    d.text((W / 2, VY + VH + 150), 'để nhận ra mối nguy này', font=font(F7, 64), fill=NAVY, anchor='mt')
+    if t < 0.18:                                                          # chớp trắng
+        a = int(255 * (1 - t / 0.18)); im = Image.blend(im, Image.new('RGB', (W, H), WHITE), a / 255)
+    return strip(im)
+
+
+def rewind_frame(hbg, vid, t):
+    im = compose(hbg, vid.convert('L').convert('RGB'))
+    d = ImageDraw.Draw(im)
+    x, y = 70, VY + 40
+    for k in range(2):
+        d.polygon([(x + k * 44 + 40, y), (x + k * 44 + 40, y + 60), (x + k * 44, y + 30)], fill=WHITE)
+    d.text((x + 110, y + 30), 'TUA LẠI', font=font(F7, 54), fill=WHITE, anchor='lm')
+    for yy in range(VY, VY + VH, 6): d.line((0, yy, W, yy), fill=(40, 40, 40))  # vạch quét như băng tua
+    d.text((W / 2, VY + VH + 50), 'Xem lại: tìm mối nguy trước khi nó xảy ra', font=font(F7, 46), fill=NAVY, anchor='mt')
+    return strip(im)
+
+
+def sfx(path, total):
+    """Tiếng "bùm" lúc mở và tiếng tua băng, ghi ra wav."""
+    import numpy as np
+    sr = 44100; out = np.zeros(int(sr * total))
+    t = np.arange(int(sr * 0.6)) / sr
+    boom = (np.sin(2 * np.pi * 55 * t) * 0.9 + np.random.randn(t.size) * 0.25 * np.exp(-t * 30)) * np.exp(-t * 7)
+    out[:boom.size] += boom
+    t2 = np.arange(int(sr * REW_T)) / sr; ph = 2 * np.pi * np.cumsum(1800 - 1400 * t2 / REW_T) / sr
+    whoosh = np.sin(ph) * 0.12 * np.sin(np.pi * t2 / REW_T) + np.random.randn(t2.size) * 0.05 * np.sin(np.pi * t2 / REW_T)
+    i0 = int(sr * HOOK_T); out[i0:i0 + whoosh.size] += whoosh[:max(0, out.size - i0)]
+    import wave
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(out, -1, 1) * 32000).astype('<i2').tobytes())
 
 
 def render(sid):
@@ -176,17 +268,20 @@ def render(sid):
     t_warn = 0.6; t_fix = t_warn + d_warn + 0.5                       # giây tính từ lúc dừng hình
     freeze = t_fix + d_fix + 0.8
     end_len = max(T_END, d_end + 0.6)
+    n_hk, n_rw = int(HOOK_T * FPS), int(REW_T * FPS)
     n_pre, n_fr, n_post, n_end = len(pre), int(freeze * FPS), len(post), int(end_len * FPS)
-    total = (n_pre + n_fr + n_post + n_end) / FPS
-    t0 = n_pre / FPS
+    total = (n_hk + n_rw + n_pre + n_fr + n_post + n_end) / FPS
+    hk = (n_hk + n_rw) / FPS
+    t0 = hk + n_pre / FPS
     os.makedirs('/tmp/nhmusic', exist_ok=True)
     subprocess.run([sys.executable, MUSIC, f'{total:.2f}'], cwd='/tmp/nhmusic', check=True, capture_output=True)
-    starts = [0.3, t0 + t_warn, t0 + t_fix, (n_pre + n_fr + n_post) / FPS + 0.3]
+    starts = [0.25, t0 + t_warn, t0 + t_fix, hk + (n_pre + n_fr + n_post) / FPS + 0.3]
+    sfx('/tmp/nhmusic/sfx.wav', total)
     voices = [v_hook, v_warn, v_fix, v_end]
     fc = ''.join(f'[{i + 1}:a]aresample=44100,adelay={int(st * 1000)}|{int(st * 1000)},volume=1.6[v{i}];' for i, st in enumerate(starts))
     fc += ''.join(f'[v{i}]' for i in range(4)) + 'amix=inputs=4:normalize=0[vo];'
-    fc += '[0:a]volume=0.08[mu];[mu][vo]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/nhmusic/music.wav', *sum((['-i', v] for v in voices), []),
+    fc += '[0:a]volume=0.08[mu];[5:a]aresample=44100,volume=1.0[fx];[mu][vo][fx]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5[a]'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/nhmusic/music.wav', *sum((['-i', v] for v in voices), []), '-i', '/tmp/nhmusic/sfx.wav',
                     '-filter_complex', fc, '-map', '[a]', '-t', f'{total:.2f}', '-ar', '44100', '/tmp/nhmusic/mix.wav'], check=True)
     out = os.path.join(HERE, f'nguy-hiem-{sid:03d}.mp4'); tmp = out + '.part.mp4'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
@@ -194,6 +289,10 @@ def render(sid):
                           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', tmp],
                          stdin=subprocess.PIPE)
     w = p.stdin.write
+    hbg = hook_bg(sid)
+    for i in range(n_hk): w(hook_frame(hbg, still, i / FPS, box).tobytes())
+    back = pre[::-1][:int(4 * FPS)]
+    for i in range(n_rw): w(rewind_frame(hbg, back[min(len(back) - 1, int(i * len(back) / n_rw))], i / FPS).tobytes())
     for f in pre: w(compose(bg, f, prompt='Bạn thấy nguy hiểm ở đâu?').tobytes())
     for i in range(n_fr):
         t = i / FPS
