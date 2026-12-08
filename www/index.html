@@ -824,11 +824,10 @@ function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.
 function plug(n){return NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;}
 /* Quảng cáo AdMob (Android và iPhone): một quảng cáo toàn màn hình sau khi nộp bài thi thử, bỏ qua bài thi đầu tiên, cách nhau ít nhất 3 phút. */
 var ADS={unit:PLAT==='ios'?'ca-app-pub-2050727374201777/4466779375':'ca-app-pub-2050727374201777/3690327289',ready:false,last:0,init:false};
-function adsLoad(){var A=plug('AdMob');if(!A)return;A.prepareInterstitial({adId:ADS.unit}).then(function(){ADS.ready=true;},function(){ADS.ready=false;});}
-function adsAtt(A){if(PLAT!=='ios'||!A.trackingAuthorizationStatus)return Promise.resolve();                 /* iPhone: hỏi quyền theo dõi (ATT) trước khi tải quảng cáo */
-  return A.trackingAuthorizationStatus().then(function(r){if(r&&r.status==='notDetermined')return A.requestTrackingAuthorization();}).catch(function(){});}
+function adsLoad(){var A=plug('AdMob');if(!A)return;A.prepareInterstitial(PLAT==='ios'?{adId:ADS.unit,npa:true}:{adId:ADS.unit}).then(function(){ADS.ready=true;},function(){ADS.ready=false;});}
+/* iPhone: không theo dõi người dùng (không hỏi ATT), chỉ quảng cáo không cá nhân hóa (npa) */
 function adsInit(){var A=plug('AdMob');if(!A||(PLAT!=='android'&&PLAT!=='ios')||ADS.init)return;ADS.init=true;
-  adsAtt(A).then(function(){return A.initialize({});}).then(function(){
+  A.initialize({}).then(function(){
     if(!A.requestConsentInfo)return;
     return A.requestConsentInfo().then(function(c){if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')return A.showConsentForm();}).catch(function(){});
   }).then(function(){if(A.addListener)A.addListener('interstitialAdDismissed',function(){setTimeout(adsLoad,500);});adsLoad();}).catch(function(){});}

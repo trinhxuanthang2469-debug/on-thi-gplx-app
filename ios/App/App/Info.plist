@@ -68,8 +68,6 @@
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2050727374201777~7531926419</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Cho phép để quảng cáo phù hợp với bạn hơn. Quảng cáo giúp app Ôn thi GPLX luôn miễn phí.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
