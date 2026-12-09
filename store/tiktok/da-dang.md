@@ -21,3 +21,4 @@ Mỗi dòng: id mô phỏng | tiêu đề | TikTok | Facebook Reel
 
 8/12 21:50: đăng TikTok video 2 (mẫu mới). Mọi video TikTok trước đó vẫn 0 lượt xem; kiểm tra nội dung nhanh chạy >13 phút không ra kết quả.
 8/12 22:35–22:50: làm ấm TikTok trên Chrome: xem ~12 video học lái/600 câu/mô phỏng, thả tim 6, bình luận 3 (Minh Phát, Thầy Tuấn, Khoẻ Cùng Tui; không link). Bỏ qua kênh Thanh Hóa. Kiểm tra tài khoản (app): Không có vấn đề tồn đọng. Thử nghiệm: 9/12 đăng video 13 từ điện thoại, so với video hẹn giờ từ web.
+9/12 23:15–23:35: làm ấm TikTok: xem 11 video (mẹo 600 câu, mô phỏng 120 tình huống, sa hình, câu điểm liệt), thả tim 6, bình luận 3 (Thầy Tuấn: khổ giới hạn; Kiến Học Lái: bấm sớm 0 điểm; Thầy Khang: sa hình số tự động; không link). Bỏ qua thaychienb2c, chiendaylai1985 (chưa rõ địa phương). Studio: 7 video gần nhất (5/12–10/12) vẫn 0 lượt xem; không thấy video 13 đăng từ điện thoại.
