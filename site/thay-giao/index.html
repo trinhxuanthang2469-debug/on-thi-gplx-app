@@ -80,7 +80,7 @@
 <section id="quy-che" class="khoi">
 <h2>Quy chế mã lớp</h2>
 <p><b>Thầy được gì.</b> Xem kết quả thi thử của học viên trong lớp: số câu đã thuộc, số bài thi thử, số bài đạt, số lần sai câu điểm liệt, bài gần nhất. App và mã lớp miễn phí.</p>
-<p><b>Thưởng theo quý.</b> Tính theo số học viên học đều trong quý. Học viên học đều là học viên đã vào lớp của thầy, làm từ 10 bài thi thử trở lên trong ít nhất 3 ngày khác nhau; mỗi học viên chỉ tính một lần, vào quý em đạt mốc đó.</p>
+<p><b>Thưởng theo quý.</b> Tính theo số học viên học đều trong quý. Học viên học đều là học viên đã vào lớp của thầy, làm từ 10 bài thi thử trở lên trong ít nhất 3 ngày khác nhau (giờ làm bài lấy theo máy chủ, mỗi ngày học cách nhau từ 16 giờ); mỗi học viên chỉ tính một lần, vào quý em đạt mốc đó. Học viên đang dùng app bản cũ hiện nhãn "Chờ xác minh": nhắc em cập nhật app để được tính.</p>
 <ul id="bac-thuong"></ul>
 <p><b>Không tính.</b> Lượt bấm quảng cáo không bao giờ được tính thưởng. Thầy không nhắc học viên bấm vào quảng cáo; Google có thể khóa quảng cáo của app vì việc này, và khi đó chương trình thưởng dừng. Tài khoản học viên ảo, cài đi cài lại trên cùng máy để làm đủ số bài cũng không được tính.</p>
 <p><b>Trả thưởng.</b> Trong 15 ngày đầu quý sau, Trịnh Xuân Thắng gọi theo số điện thoại thầy đăng ký để đối chiếu và chuyển khoản.</p>
@@ -92,7 +92,7 @@
 <script type="module">
 import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
   getFirestore, doc, getDoc, collection, getDocs, deleteDoc, writeBatch, serverTimestamp } from '/lib/fb.mjs';
-import { FB, SITE, PLAY, TIERS, bonus, quarterOf, ROMAN, vnd, esc, ngay, ready } from '/lib/cau-hinh.mjs';
+import { FB, SITE, PLAY, TIERS, bonus, quarterOf, ROMAN, vnd, esc, ngay, ready, hocDeu, choXacMinh } from '/lib/cau-hinh.mjs';
 
 const $ = id => document.getElementById(id);
 const show = (...ids) => ['cho', 'dang-nhap', 'ho-so', 'lop'].forEach(i => { $(i).hidden = !ids.includes(i); });
@@ -181,7 +181,7 @@ async function taiDS() {
 }
 function veDS() {
   const q = quarterOf(new Date());
-  const trongQuy = s => { if (!s.activeAt) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === q.y && t.q === q.q; };
+  const trongQuy = s => { if (!hocDeu(s)) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === q.y && t.q === q.q; };
   const nThuong = ds.filter(trongQuy).length;
   $('so-hv').textContent = ds.length;
   $('so-san-sang').textContent = ds.filter(s => ready(s).k === 'san-sang').length;
@@ -193,7 +193,7 @@ function veDS() {
     const gn = s.lastTotal ? `${s.lastScore}/${s.lastTotal} ${s.lastPass ? 'đạt' : 'chưa đạt'}, ${ngay(s.lastAt)}` : '';
     return `<tr><td class="ten">${esc(s.name)}</td><td>${esc(s.hang)}</td><td>${s.learned || 0}/${s.totalQ || 0}</td>`
       + `<td>${s.passed}/${s.exams} đạt</td><td>${s.lietWrong}</td><td>${gn}</td>`
-      + `<td><span class="nhan ${r.k}">${r.t}</span>${trongQuy(s) ? ' <span class="nhan thuong">Học đều</span>' : ''}</td>`
+      + `<td><span class="nhan ${r.k}">${r.t}</span>${trongQuy(s) ? ' <span class="nhan thuong">Học đều</span>' : choXacMinh(s) ? ' <span class="nhan" title="Học viên cần cập nhật app bản mới và học đủ 3 ngày để được tính thưởng">Chờ xác minh</span>' : ''}</td>`
       + `<td><button class="xoa nho" type="button" data-i="${i}">Xóa</button></td></tr>`;
   }).join('');
 }

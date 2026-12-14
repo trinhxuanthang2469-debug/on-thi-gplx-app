@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Quản trị mã lớp: Ôn thi GPLX</title>
+<title>Quản trị: Ôn thi GPLX</title>
 <link rel="stylesheet" href="/lib/trang.css">
 </head>
 <body>
 <main>
 <h1>Quản trị mã lớp</h1>
-<p class="lead">Số học viên học đều của từng thầy theo quý, để đối chiếu trả thưởng. Học viên học đều: từ 10 bài thi thử trong ít nhất 3 ngày khác nhau; tính vào quý em đạt mốc đó.</p>
+<p class="lead">Số học viên học đều của từng thầy theo quý, để đối chiếu trả thưởng. Học viên học đều: từ 10 bài thi thử trong ít nhất 3 ngày học do máy chủ xác nhận (mỗi ngày cách nhau từ 16 giờ); tính vào quý em đạt mốc đó. Học viên dùng app bản cũ nằm ở cột "Chờ xác minh" và chưa được tính thưởng.</p>
 
 <div id="cho" class="khoi"><p>Đang tải…</p></div>
 
@@ -37,18 +37,30 @@
 </div>
 <div class="khoi">
 <div class="bang"><table>
-<thead><tr><th>Thầy</th><th>Mã</th><th>Điện thoại</th><th>Nơi dạy, khu vực</th><th>Học viên</th><th>Học đều trong quý</th><th>Thưởng</th><th>Lấy mã ngày</th></tr></thead>
+<thead><tr><th>Thầy</th><th>Mã</th><th>Điện thoại</th><th>Nơi dạy, khu vực</th><th>Học viên</th><th>Học đều trong quý</th><th>Chờ xác minh</th><th>Thưởng</th><th>Lấy mã ngày</th></tr></thead>
 <tbody id="ds"></tbody>
 </table></div>
 <p class="mo" style="margin-top:12px">Trước khi chuyển khoản, xem kỹ những lớp tăng đột biến: nhiều học viên vào lớp cùng ngày, tên giống nhau, hoặc làm đúng 10 bài rồi dừng.</p>
+</div>
+<div class="khoi" id="dk">
+<div class="hang-nut" style="justify-content:space-between;margin-bottom:10px">
+<h2 style="margin:0">Đăng ký học lái xe <span id="dk-moi" class="mo"></span></h2>
+<button id="nut-csv-dk" class="phu nho" type="button">Tải CSV đăng ký</button>
+</div>
+<p class="mo">Từ trang /dang-ky/ trên web và nút "Đăng ký học lái" trong app. Mới nhất ở trên. Đổi trạng thái sau khi gọi để cả nhóm biết.</p>
+<div class="bang"><table>
+<thead><tr><th>Ngày</th><th>Họ tên</th><th>Điện thoại</th><th>Hạng</th><th>Tỉnh, xã</th><th>Ghi chú</th><th>Nguồn</th><th>Trạng thái</th></tr></thead>
+<tbody id="ds-dk"></tbody>
+</table></div>
+<p id="dk-trong" class="mo" hidden>Chưa có đăng ký nào.</p>
 </div>
 </section>
 <p id="loi" class="loi" role="alert" hidden></p>
 </main>
 <script type="module">
 import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
-  getFirestore, collection, collectionGroup, getDocs } from '/lib/fb.mjs';
-import { FB, ADMIN, bonus, quarterOf, ROMAN, vnd, esc, ngay } from '/lib/cau-hinh.mjs';
+  getFirestore, collection, collectionGroup, getDocs, doc, updateDoc } from '/lib/fb.mjs';
+import { FB, ADMIN, bonus, quarterOf, ROMAN, vnd, esc, ngay, hocDeu, choXacMinh } from '/lib/cau-hinh.mjs';
 
 const $ = id => document.getElementById(id);
 const show = (...ids) => ['cho', 'dang-nhap', 'bang'].forEach(i => { $(i).hidden = !ids.includes(i); });
@@ -65,7 +77,8 @@ $('quy').innerHTML = quys.map((x, i) => `<option value="${i}">Quý ${ROMAN[x.q]}
 $('quy').onchange = () => ve();
 $('nut-tai-lai').onclick = () => tai();
 
-let thay = [], hv = [], dong = [];
+let thay = [], hv = [], dong = [], dk = [];
+const TT = [['', 'Mới'], ['da-goi', 'Đã gọi'], ['da-chuyen', 'Đã chuyển trung tâm'], ['khong-nghe', 'Không nghe máy'], ['khong-hoc', 'Không học']];
 onAuthStateChanged(auth, u => {
   if (!u) { show('dang-nhap'); return; }
   if (u.email !== ADMIN) { show(); loi('Tài khoản ' + u.email + ' không có quyền xem trang này.'); signOut(auth); return; }
@@ -74,29 +87,55 @@ onAuthStateChanged(auth, u => {
 async function tai() {
   show('cho');
   try {
-    const [t, s] = await Promise.all([getDocs(collection(db, 'teachers')), getDocs(collectionGroup(db, 'students'))]);
+    const [t, s, l] = await Promise.all([getDocs(collection(db, 'teachers')), getDocs(collectionGroup(db, 'students')),
+      getDocs(collection(db, 'leads')).catch(() => null)]);
+    dk = l ? l.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)) : [];
     thay = t.docs.map(d => ({ uid: d.id, ...d.data() }));
     hv = s.docs.map(d => ({ code: d.ref.parent.parent.id, ...d.data() }));
-    show('bang'); ve();
+    show('bang'); ve(); veDK();
   } catch (e) { show(); loi('Không tải được dữ liệu (' + (e.code || e.message) + ').'); }
 }
 function ve() {
   const sel = quys[+$('quy').value];
-  const trong = s => { if (!s.activeAt) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === sel.y && t.q === sel.q; };
+  const trongQ = s => { if (!s.activeAt) return false; const t = quarterOf(s.activeAt.toDate()); return t.y === sel.y && t.q === sel.q; };
+  const trong = s => trongQ(s) && hocDeu(s), cho = s => trongQ(s) && choXacMinh(s);
   dong = thay.map(t => {
     const cua = hv.filter(s => s.code === t.code), deu = cua.filter(trong).length;
-    return { ...t, tong: cua.length, deu, tien: bonus(deu) };
+    return { ...t, tong: cua.length, deu, cho: cua.filter(cho).length, tien: bonus(deu) };
   }).sort((a, b) => b.deu - a.deu || b.tong - a.tong);
   $('s-thay').textContent = thay.length; $('s-hv').textContent = hv.length;
   $('s-deu').textContent = dong.reduce((a, r) => a + r.deu, 0);
   $('s-tien').textContent = vnd(dong.reduce((a, r) => a + r.tien, 0));
   $('ds').innerHTML = dong.map(r => `<tr><td class="ten">${esc(r.name)}<div class="mo">${esc(r.email)}</div></td><td>${esc(r.code)}</td><td>${esc(r.phone)}</td>`
-    + `<td style="white-space:normal">${esc([r.center, r.area].filter(Boolean).join(', '))}</td><td>${r.tong}</td><td>${r.deu}</td><td>${r.tien ? vnd(r.tien) : ''}</td><td>${ngay(r.createdAt)}</td></tr>`).join('');
+    + `<td style="white-space:normal">${esc([r.center, r.area].filter(Boolean).join(', '))}</td><td>${r.tong}</td><td>${r.deu}</td><td>${r.cho || ''}</td><td>${r.tien ? vnd(r.tien) : ''}</td><td>${ngay(r.createdAt)}</td></tr>`).join('');
 }
+function veDK() {
+  $('dk-moi').textContent = dk.length ? `(${dk.filter(x => !x.status).length} mới / ${dk.length})` : '';
+  $('dk-trong').hidden = dk.length > 0;
+  $('ds-dk').innerHTML = dk.map((x, i) => `<tr><td>${ngay(x.createdAt)}</td><td class="ten">${esc(x.name)}</td>`
+    + `<td><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td><td>${esc(x.hang)}</td>`
+    + `<td style="white-space:normal">${esc([x.xa, x.tinh].filter(Boolean).join(', '))}</td><td style="white-space:normal">${esc(x.note)}</td><td>${esc(x.src)}</td>`
+    + `<td><select data-i="${i}" style="width:auto;padding:6px 8px">${TT.map(([v, t]) => `<option value="${v}"${(x.status || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>`).join('');
+}
+$('ds-dk').onchange = async ev => {
+  const sel = ev.target.closest('select[data-i]'); if (!sel) return;
+  const x = dk[+sel.dataset.i], cu = x.status || '';
+  sel.disabled = true;
+  try { await updateDoc(doc(db, 'leads', x.id), { status: sel.value }); x.status = sel.value; veDK(); }
+  catch (e) { sel.value = cu; sel.disabled = false; loi('Không lưu được trạng thái (' + (e.code || e.message) + ').'); }
+};
+$('nut-csv-dk').onclick = () => {
+  const ten = Object.fromEntries(TT);
+  const rows = [['Ngay', 'Ho ten', 'Dien thoai', 'Hang', 'Tinh', 'Xa phuong', 'Ghi chu', 'Nguon', 'Trang thai']]
+    .concat(dk.map(x => [ngay(x.createdAt), x.name, x.phone, x.hang, x.tinh, x.xa, x.note, x.src, ten[x.status || '']]));
+  const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'dang-ky-hoc-lai.csv'; a.click();
+};
 $('nut-csv').onclick = () => {
   const sel = quys[+$('quy').value];
-  const rows = [['Thay', 'Email', 'Ma', 'Dien thoai', 'Noi day', 'Khu vuc', 'Hoc vien', 'Hoc deu trong quy', 'Thuong (VND)']]
-    .concat(dong.map(r => [r.name, r.email, r.code, r.phone, r.center, r.area, r.tong, r.deu, r.tien]));
+  const rows = [['Thay', 'Email', 'Ma', 'Dien thoai', 'Noi day', 'Khu vuc', 'Hoc vien', 'Hoc deu trong quy', 'Cho xac minh', 'Thuong (VND)']]
+    .concat(dong.map(r => [r.name, r.email, r.code, r.phone, r.center, r.area, r.tong, r.deu, r.cho, r.tien]));
   const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = `thuong-quy-${sel.q}-${sel.y}.csv`; a.click();

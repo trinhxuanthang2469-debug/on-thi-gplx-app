@@ -20,6 +20,8 @@ button{width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radi
 button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
 .note{font-size:.9rem;margin:14px 0 0;color:#334155}
 .hp{position:absolute;left:-9999px}
+.loi{color:#B91C1C;font-weight:600;margin:0 0 12px}
+button:disabled{opacity:.6;cursor:default}
 a{color:#162954}
 </style>
 </head>
@@ -29,6 +31,7 @@ a{color:#162954}
 <p class="lead">Để lại số điện thoại, trung tâm đào tạo lái xe đối tác ở khu vực của bạn sẽ gọi tư vấn học phí và lịch khai giảng. Đăng ký không mất phí.</p>
 <form name="dang-ky-hoc-lai" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="web">
 <input type="hidden" name="form-name" value="dang-ky-hoc-lai">
+<input type="hidden" name="nguon" id="nguon" value="web">
 <p class="hp"><label>Không điền ô này <input name="web"></label></p>
 <div class="f"><label for="ten">Họ và tên</label><input id="ten" name="ho_ten" type="text" autocomplete="name" required></div>
 <div class="f"><label for="sdt">Số điện thoại</label><input id="sdt" name="so_dien_thoai" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +.]{9,15}" required></div>
@@ -45,15 +48,83 @@ a{color:#162954}
 </select></div>
 <div class="f"><label for="tinh">Tỉnh, thành phố</label>
 <select id="tinh" name="tinh" required>
+<option value="">Chọn tỉnh, thành phố</option>
+<option>An Giang</option>
+<option>Bắc Ninh</option>
+<option>Cà Mau</option>
+<option>Cao Bằng</option>
+<option>Cần Thơ</option>
+<option>Đà Nẵng</option>
+<option>Đắk Lắk</option>
+<option>Điện Biên</option>
+<option>Đồng Nai</option>
+<option>Đồng Tháp</option>
+<option>Gia Lai</option>
+<option>Hà Nội</option>
+<option>Hà Tĩnh</option>
+<option>Hải Phòng</option>
+<option>Hồ Chí Minh</option>
+<option>Huế</option>
+<option>Hưng Yên</option>
+<option>Khánh Hòa</option>
+<option>Lai Châu</option>
+<option>Lạng Sơn</option>
+<option>Lào Cai</option>
+<option>Lâm Đồng</option>
+<option>Nghệ An</option>
+<option>Ninh Bình</option>
+<option>Phú Thọ</option>
+<option>Quảng Ngãi</option>
+<option>Quảng Ninh</option>
+<option>Quảng Trị</option>
+<option>Sơn La</option>
+<option>Tây Ninh</option>
+<option>Thái Nguyên</option>
 <option>Thanh Hóa</option>
-<option>Tỉnh, thành phố khác</option>
+<option>Tuyên Quang</option>
+<option>Vĩnh Long</option>
 </select></div>
 <div class="f"><label for="kv">Xã, phường bạn ở</label><input id="kv" name="khu_vuc" type="text" placeholder="Ví dụ: phường Hạc Thành"></div>
 <div class="f"><label for="ghichu">Ghi chú (không bắt buộc)</label><textarea id="ghichu" name="ghi_chu" rows="2" placeholder="Ví dụ: muốn học buổi tối"></textarea></div>
 <div class="f"><label class="ok"><input type="checkbox" name="dong_y" value="co" required> Tôi đồng ý để Ôn thi GPLX chuyển thông tin trên cho trung tâm đào tạo lái xe đối tác liên hệ tư vấn.</label></div>
-<button type="submit">Gửi đăng ký</button>
-<p class="note">Thông tin chỉ dùng để trung tâm liên hệ tư vấn. Xem <a href="/">chính sách quyền riêng tư</a>.</p>
+<p id="loi" class="loi" role="alert" hidden></p>
+<button type="submit" id="gui">Gửi đăng ký</button>
+<p class="note">Thông tin chỉ dùng để trung tâm liên hệ tư vấn. Xem <a href="/chinh-sach-quyen-rieng-tu/">chính sách quyền riêng tư</a>.</p>
 </form>
 </main>
+<script>
+/* Gửi đăng ký về 2 nơi: Netlify Forms (như cũ) và Firestore (leads), để đăng ký hiện ngay ở trang /quan-tri/. */
+(function(){
+var FB={key:'AIzaSyAwdascJYOiuDhhDKObVxmhhqjoUFgSW7U',project:'on-thi-gplx-8eff3'};
+var f=document.querySelector('form'),$=function(id){return document.getElementById(id);};
+var ng=/[?&]nguon=([a-z0-9-]{1,20})/i.exec(location.search);if(ng)$('nguon').value=ng[1].toLowerCase();
+function sdt(v){v=String(v||'').replace(/[\s.\-]/g,'');if(v.indexOf('+84')===0)v='0'+v.slice(3);else if(v.indexOf('84')===0&&v.length===11)v='0'+v.slice(2);return v;}
+function loi(m){$('loi').hidden=!m;$('loi').textContent=m||'';}
+function j(r){return r.json().then(function(b){if(!r.ok){var e=new Error((b.error&&b.error.status)||('HTTP '+r.status));throw e;}return b;});}
+function luuFirestore(d){
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(j)
+  .then(function(a){var F={};Object.keys(d).forEach(function(k){F[k]=typeof d[k]==='boolean'?{booleanValue:d[k]}:{stringValue:d[k]};});
+    return fetch('https://firestore.googleapis.com/v1/projects/'+FB.project+'/databases/(default)/documents:commit',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.idToken},
+      body:JSON.stringify({writes:[{update:{name:'projects/'+FB.project+'/databases/(default)/documents/leads/'+a.localId,fields:F},
+        updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})}).then(j);});}
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();loi('');
+  if(f.web.value)return;                                                      // ô bẫy spam
+  var phone=sdt(f.so_dien_thoai.value);
+  if(!/^0[0-9]{9,10}$/.test(phone)){loi('Số điện thoại chưa đúng. Ví dụ: 0912 345 678.');f.so_dien_thoai.focus();return;}
+  if(!f.reportValidity())return;
+  $('gui').disabled=true;$('gui').textContent='Đang gửi…';
+  var d={name:f.ho_ten.value.trim().slice(0,60),phone:phone,hang:f.hang.value.slice(0,40),tinh:f.tinh.value.slice(0,40),
+    xa:f.khu_vuc.value.trim().slice(0,80),note:f.ghi_chu.value.trim().slice(0,300),src:$('nguon').value,consent:true};
+  var body=new URLSearchParams(new FormData(f));body.set('so_dien_thoai',phone);
+  var p1=luuFirestore(d).then(function(){return true;},function(){return false;});
+  var p2=fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()}).then(function(r){return r.ok;},function(){return false;});
+  Promise.all([p1,p2]).then(function(r){
+    if(r[0]||r[1]){location.href='/cam-on/';return;}
+    $('gui').disabled=false;$('gui').textContent='Gửi đăng ký';loi('Chưa gửi được, bạn kiểm tra kết nối mạng rồi bấm gửi lại nhé.');});
+});
+})();
+</script>
 </body>
 </html>

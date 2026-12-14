@@ -10,6 +10,10 @@ export const TIERS = [
   { min: 300, vnd: 200000 },
   { min: 600, vnd: 400000 },
 ];
+// Học viên học đều được tính thưởng: đã đánh dấu activeAt, đủ 10 bài và có ít nhất 3 ngày học do máy chủ xác minh (vdays).
+// Học viên dùng app bản cũ (chưa gửi vdays) hiện là "chờ xác minh": không tính thưởng cho đến khi cập nhật app và học đủ 3 ngày.
+export const hocDeu = s => !!s.activeAt && (s.exams || 0) >= 10 && (s.vdays || 0) >= 3;
+export const choXacMinh = s => !!s.activeAt && !hocDeu(s);
 export function bonus(n) { let v = 0; for (const t of TIERS) if (n >= t.min) v = t.vnd; return v; }
 export function quarterOf(d) { return { y: d.getFullYear(), q: Math.floor(d.getMonth() / 3) + 1 }; }
 export function quarterRange(y, q) { return [new Date(y, (q - 1) * 3, 1), new Date(y, q * 3, 1)]; }
