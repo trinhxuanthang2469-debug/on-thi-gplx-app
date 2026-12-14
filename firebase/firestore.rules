@@ -55,7 +55,8 @@ service cloud.firestore {
 
     function validStudent(d) {
       return d.keys().hasOnly(['name', 'hang', 'exams', 'passed', 'lietWrong', 'days', 'ready', 'recent', 'learned',
-          'totalQ', 'lastScore', 'lastTotal', 'lastPass', 'lastAt', 'joinedAt', 'activeAt', 'updatedAt', 'app'])
+          'totalQ', 'lastScore', 'lastTotal', 'lastPass', 'lastAt', 'joinedAt', 'activeAt', 'updatedAt', 'app',
+          'vdays', 'vdayAt'])
         && d.keys().hasAll(['name', 'hang', 'exams', 'passed', 'lietWrong', 'days', 'joinedAt', 'updatedAt'])
         && str(d.name, 1, 40) && str(d.hang, 1, 4)
         && nat(d.exams, 5000) && nat(d.passed, d.exams) && nat(d.lietWrong, d.exams) && nat(d.days, d.exams)
@@ -65,13 +66,27 @@ service cloud.firestore {
         && d.get('lastAt', request.time) is timestamp && d.joinedAt is timestamp
         && (!('activeAt' in d) || (d.activeAt is timestamp && d.exams >= 10 && d.days >= 3))
         && str(d.get('app', ''), 0, 10)
+        && nat(d.get('vdays', 0), d.exams) && d.get('vdayAt', request.time) is timestamp
         && d.updatedAt == request.time;
+    }
+    // Ngày học đã xác minh (vdays): máy chủ ghi giờ (vdayAt), mỗi lần chỉ tăng 1, cách lần trước ít nhất 16 giờ,
+    // và phải đi kèm một bài thi thử mới. Đây là số ngày dùng để tính thưởng; "days" do app tự đếm chỉ để tham khảo.
+    function vdaysOk(n, o) {
+      return (n.get('vdays', 0) == o.get('vdays', 0) && n.get('vdayAt', null) == o.get('vdayAt', null))
+        || (n.get('vdays', 0) == o.get('vdays', 0) + 1 && n.get('vdayAt', null) == request.time
+            && n.exams > o.exams
+            && (!('vdayAt' in o) || request.time > o.vdayAt + duration.value(16, 'h')));
+    }
+    // Học viên của app mới chỉ được đánh dấu "học đều" (activeAt) khi đã có từ 3 ngày học được xác minh.
+    function activeOk(n, o) {
+      return ('activeAt' in o) || !('activeAt' in n) || !('vdays' in n) || n.vdays >= 3;
     }
     match /classes/{code}/students/{sid} {
       allow get: if (signedIn() && request.auth.uid == sid) || ownsCode(code) || isAdmin();
       allow list: if ownsCode(code) || isAdmin();
       allow create: if signedIn() && request.auth.uid == sid && exists(codePath(code))
-        && validStudent(request.resource.data) && request.resource.data.exams == 0;
+        && validStudent(request.resource.data) && request.resource.data.exams == 0
+        && request.resource.data.get('vdays', 0) == 0 && !('vdayAt' in request.resource.data);
       // số bài chỉ tăng, mỗi bài cách nhau ít nhất 3 phút tính theo giờ máy chủ; ngày vào lớp, ngày đủ điều kiện không đổi
       allow update: if signedIn() && request.auth.uid == sid && exists(codePath(code))
         && validStudent(request.resource.data)
@@ -79,8 +94,27 @@ service cloud.firestore {
         && request.resource.data.exams - resource.data.exams
              <= 1 + (request.time.toMillis() - resource.data.updatedAt.toMillis()) / 180000
         && request.resource.data.joinedAt == resource.data.joinedAt
-        && (!('activeAt' in resource.data) || request.resource.data.get('activeAt', null) == resource.data.activeAt);
+        && (!('activeAt' in resource.data) || request.resource.data.get('activeAt', null) == resource.data.activeAt)
+        && vdaysOk(request.resource.data, resource.data)
+        && activeOk(request.resource.data, resource.data);
       allow delete: if (signedIn() && request.auth.uid == sid) || ownsCode(code) || isAdmin();
+    }
+
+    // leads/{uid}: đăng ký học lái xe từ trang /dang-ky/ (người gửi đăng nhập ẩn danh, mỗi máy một đăng ký).
+    // Chỉ quản trị đọc, sửa trạng thái và xóa.
+    match /leads/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'hang', 'tinh', 'xa', 'note', 'src', 'consent', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'phone', 'hang', 'tinh', 'consent', 'createdAt'])
+        && str(request.resource.data.name, 1, 60)
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^0[0-9]{9,10}$')
+        && str(request.resource.data.hang, 1, 40) && str(request.resource.data.tinh, 1, 40)
+        && str(request.resource.data.get('xa', ''), 0, 80) && str(request.resource.data.get('note', ''), 0, 300)
+        && str(request.resource.data.get('src', ''), 0, 20)
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffNote']);
     }
 
     // trang quản trị đếm học viên của mọi lớp

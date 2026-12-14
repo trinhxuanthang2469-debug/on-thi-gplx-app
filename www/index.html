@@ -816,7 +816,7 @@ function docBody(x){
 var OFF={sw:false,vid:null,busy:false,n:0};
 /* Bản cài từ CH Play, App Store (Capacitor): mọi tệp, kể cả 120 video, đã nằm sẵn trong app nên không cần service worker và không cần tải thêm. */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-var APP_VER='1.0.5';
+var APP_VER='1.0.6';
 var PLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
 var STORE={play:'https://play.google.com/store/apps/details?id=vn.onthibanglai.app',ios:'https://apps.apple.com/app/id6839920481'};
 function toast(msg,ms){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
@@ -834,7 +834,7 @@ function adsInit(){var A=plug('AdMob');if(!A||(PLAT!=='android'&&PLAT!=='ios')||
 function adsAfterExam(){var A=plug('AdMob');if(!A||!ADS.ready)return;if((S.exams||[]).length<2||Date.now()-ADS.last<180000)return;
   ADS.ready=false;ADS.last=Date.now();A.showInterstitial().catch(function(){setTimeout(adsLoad,500);});}
 /* Đăng ký học lái xe: mở form trên web, trung tâm đối tác gọi lại tư vấn */
-var DANGKY='https://on-thi-gplx-chinh-sach.netlify.app/dang-ky/';
+var DANGKY='https://on-thi-gplx-chinh-sach.netlify.app/dang-ky/?nguon=app';
 function openDangKy(){var L=plug('AppLauncher');if(L&&L.openUrl){L.openUrl({url:DANGKY}).catch(function(){window.open(DANGKY,'_blank','noopener');});return;}window.open(DANGKY,'_blank','noopener');}
 /* ===== HỌC CÙNG THẦY: học viên nhập mã lớp, app gửi tiến độ thi thử cho thầy (Firebase, gọi thẳng REST) ===== */
 var FB={key:'AIzaSyAwdascJYOiuDhhDKObVxmhhqjoUFgSW7U',project:'on-thi-gplx-8eff3'};                                                   /* điền khi đã tạo dự án Firebase */
@@ -855,13 +855,21 @@ function lopPayload(){var c=S.lop,all=pool(),l=c.last;
   return {name:c.name,hang:S.hang,exams:c.n,passed:c.pass,lietWrong:c.liet,days:Object.keys(c.days).length,
     ready:c.h.filter(function(x){return x==='p';}).length,recent:c.h.length,learned:learnedIn(all),totalQ:all.length,
     lastScore:l?l.score:null,lastTotal:l?l.total:null,lastPass:l?l.pass:null,lastAt:l?new Date(l.t):null,
-    joinedAt:new Date(c.joined),activeAt:c.active?new Date(c.active):null,app:APP_VER};}
+    joinedAt:new Date(c.joined),activeAt:c.active?new Date(c.active):null,app:APP_VER,vdays:c.vdays||0};}
 function lopPut(c,mustExist){return fbAuth().then(function(a){                       /* commit để máy chủ tự ghi giờ cập nhật (updatedAt) */
-  var doc=fsDoc(lopPayload());doc.name='projects/'+FB.project+'/databases/(default)/documents/classes/'+c.code+'/students/'+a.uid;
+  var p=lopPayload(),doc=fsDoc(p);doc.name='projects/'+FB.project+'/databases/(default)/documents/classes/'+c.code+'/students/'+a.uid;
+  /* Ngày học xác minh: khi sang ngày mới, máy chủ tự ghi giờ (vdayAt); các lần khác giữ nguyên vdayAt bằng updateMask */
+  var tr=[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}];if(c.vNew)tr.push({fieldPath:'vdayAt',setToServerValue:'REQUEST_TIME'});
+  var w={update:doc,updateTransforms:tr,currentDocument:{exists:!!mustExist}};if(mustExist)w.updateMask={fieldPaths:Object.keys(p)};
   return fetch(FS.replace(/\/$/,'')+':commit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.it},
-    body:JSON.stringify({writes:[{update:doc,updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:!!mustExist}}]})}).then(fbJ);});}
+    body:JSON.stringify({writes:[w]})}).then(fbJ);});}
 function lopSync(){if(!LOP_ON||!S.lop)return Promise.resolve();var c=S.lop;c.dirty=true;save();
-  return lopPut(c,true).then(function(){c.dirty=false;c.sent=Date.now();save();},function(e){
+  function ok(){if(c.vNew){c.vNew=false;c.vAt=Date.now();}c.dirty=false;c.sent=Date.now();
+    if(!c.active&&c.n>=10&&Object.keys(c.days).length>=3&&(c.vdays||0)>=3){c.active=Date.now();setTimeout(function(){lopSync().catch(function(){});},500);}
+    save();}
+  return lopPut(c,true).catch(function(e){                                          /* máy chủ chưa nhận ngày mới (chưa đủ 12 giờ): gửi lại, không tính ngày */
+    if(c.vNew&&(e.status===403||e.code==='PERMISSION_DENIED')){c.vNew=false;c.vdays=Math.max(0,(c.vdays||0)-1);save();return lopPut(c,true);}
+    throw e;}).then(ok,function(e){
     if(S.lop===c&&(e.status===404||e.code==='NOT_FOUND'||e.code==='FAILED_PRECONDITION')){S.lop=null;save();toast('Thầy đã xóa bạn khỏi lớp '+c.code+'.',4000);if(QUESTIONS.length)render();}
     throw e;});}
 function lopJoin(code,name){
@@ -879,9 +887,10 @@ function lopAfterExam(ex){var c=S.lop;if(!c)return;
   var r=ex.result,d=new Date();
   c.n++;if(r.pass)c.pass++;if(r.lietWrong)c.liet++;
   c.days[d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()]=1;
+  if(!c.vNew&&(!c.vAt||Date.now()-c.vAt>=17*3600000)){c.vdays=(c.vdays||0)+1;c.vNew=true;}   /* ngày học xác minh: cách lần trước ít nhất 17 giờ (máy chủ đòi 16 giờ) */
   c.h.unshift(r.pass?'p':r.lietWrong?'l':'f');c.h=c.h.slice(0,5);
   c.last={score:r.score,total:ex.total,pass:r.pass,t:Date.now()};
-  if(!c.active&&c.n>=10&&Object.keys(c.days).length>=3)c.active=Date.now();     /* học viên "đang học thật": 10 bài trở lên, trong 3 ngày khác nhau */
+  /* học viên "đang học thật" (10 bài, 3 ngày đã xác minh) được đánh dấu sau khi máy chủ nhận ngày học, trong lopSync */
   save();lopSync().catch(function(){});}
 function lopInit(){
   if(!LOP_ON)return;

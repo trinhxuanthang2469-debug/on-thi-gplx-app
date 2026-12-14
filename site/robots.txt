@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /quan-tri/
+Disallow: /cam-on/
+
+Sitemap: https://on-thi-gplx-chinh-sach.netlify.app/sitemap.xml
